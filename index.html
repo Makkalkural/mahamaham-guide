@@ -433,6 +433,34 @@ const PLACES = [
     q: "Fire station Kumbakonam" }
 ];
 
+/* SAMPLE ONLY: made-up demo pins within about 1 km of the tank, on different streets.
+   They are labelled as samples in the app. Replace them with the organisers' real positions. */
+(function addSamplePins() {
+  const center = { lat: 10.9617, lng: 79.3881 };
+  const types = ["f-water", "f-toilets", "f-food", "f-rest", "f-dustbin", "f-belongings", "f-police", "f-firstaid"];
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  types.forEach(baseId => {
+    const b = PLACES.find(x => x.id === baseId);
+    if (!b) return;
+    for (let k = 1; k <= 3; k++) {
+      const angle = rnd() * 2 * Math.PI;
+      const metres = 200 + rnd() * 750;
+      const dLat = metres * Math.cos(angle) / 111320;
+      const dLng = metres * Math.sin(angle) / (111320 * Math.cos(center.lat * Math.PI / 180));
+      PLACES.push(Object.assign({}, b, {
+        id: baseId + "-s" + k, name: b.name + " (sample " + k + ")",
+        lat: center.lat + dLat, lng: center.lng + dLng,
+        offmap: false, confirmed: false, sample: true
+      }));
+    }
+  });
+})();
+// Every place id for a need: the real entry plus its sample pins.
+function idsFor(baseId) {
+  return [baseId].concat(PLACES.filter(p => p.id.indexOf(baseId + "-s") === 0).map(p => p.id));
+}
+
 const HELP = [
   { k: "Medical", q: "hospital near Mahamaham tank Kumbakonam" },
   { k: "Stays", q: "hotels near Mahamaham tank Kumbakonam" },
@@ -715,7 +743,8 @@ function renderSheet() {
     acts.insertBefore(call, dir);
   }
   const approx = document.createElement("p"); approx.className = "approx";
-  approx.textContent = p.confirmed ? "Position checked on site."
+  approx.textContent = p.sample ? "SAMPLE: a made-up spot for demonstration only. It is not a real place."
+    : p.confirmed ? "Position checked on site."
     : !hasPos(p) ? "This place is not marked on the map yet. Ask a volunteer or police officer where it is."
     : "The map spot is a guess. Ask a volunteer for the right place.";
   sheetBody.append(kind, h, peek, sum, h3, ul, acts, approx);
@@ -968,17 +997,17 @@ HELP.forEach(h => {
 /* ---------- What do you need? ---------- */
 // Each tile shows the matching places in the Places list. Icons help people who cannot read well.
 const NEEDS = [
-  { k: "Water", icon: "\u{1F4A7}", ids: ["f-water"] },
-  { k: "Toilet", icon: "\u{1F6BB}", ids: ["f-toilets"] },
-  { k: "Food", icon: "\u{1F35B}", ids: ["f-food"] },
-  { k: "Rest", icon: "\u{1FA91}", ids: ["f-rest"] },
-  { k: "Bin", icon: "\u{1F5D1}️", ids: ["f-dustbin"] },
-  { k: "Keep my things", icon: "\u{1F392}", ids: ["f-belongings"] },
-  { k: "Police", icon: "\u{1F46E}", ids: ["f-police"] },
-  { k: "First aid", icon: "\u{1FA79}", ids: ["f-firstaid"] },
+  { k: "Water", icon: "\u{1F4A7}", ids: idsFor("f-water") },
+  { k: "Toilet", icon: "\u{1F6BB}", ids: idsFor("f-toilets") },
+  { k: "Food", icon: "\u{1F35B}", ids: idsFor("f-food") },
+  { k: "Rest", icon: "\u{1FA91}", ids: idsFor("f-rest") },
+  { k: "Bin", icon: "\u{1F5D1}️", ids: idsFor("f-dustbin") },
+  { k: "Keep my things", icon: "\u{1F392}", ids: idsFor("f-belongings") },
+  { k: "Police", icon: "\u{1F46E}", ids: idsFor("f-police") },
+  { k: "First aid", icon: "\u{1FA79}", ids: idsFor("f-firstaid") },
   { k: "Hospital", icon: "\u{1F3E5}", ids: ["hospital"] },
-  { k: "Ambulance", icon: "\u{1F691}", ids: ["f-ambulance"] },
-  { k: "Fire engine", icon: "\u{1F692}", ids: ["f-fire"] }
+  { k: "Ambulance", icon: "\u{1F691}", ids: idsFor("f-ambulance") },
+  { k: "Fire engine", icon: "\u{1F692}", ids: idsFor("f-fire") }
 ];
 const needGrid = document.getElementById("needGrid");
 NEEDS.forEach(n => {
