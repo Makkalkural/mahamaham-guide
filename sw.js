@@ -2,7 +2,7 @@
    Caches the app files and the MapLibre library so the lists, plan and help still open on a weak signal.
    Map tiles are not cached: the map needs a connection to load them.
    Bump CACHE when any cached file changes, so visitors get the new version. */
-const CACHE = "mahamaham-v9";
+const CACHE = "mahamaham-v10";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",
   "./maplibre-gl.css", "./maplibre-gl.js"];
 const CDN = [];
@@ -29,7 +29,7 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET") return;
-  if (url.hostname.endsWith("tile.openstreetmap.org")) return; // tiles: network only
+  if (url.hostname.endsWith("tile.openstreetmap.org") || url.hostname.endsWith("stadiamaps.com")) return; // map tiles and styles: network only
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     // Pages: try the network first, so a redeploy shows up at once. Fall back to the cached copy offline.

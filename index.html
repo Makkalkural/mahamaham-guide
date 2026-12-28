@@ -523,12 +523,15 @@ if (typeof maplibregl === "undefined") {
 } else {
   map = new maplibregl.Map({
     container: "map",
-    style: {
-      version: 8,
-      sources: { osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 19,
-        attribution: "© OpenStreetMap contributors" } },
-      layers: [{ id: "osm", type: "raster", source: "osm" }]
-    },
+    // Stadia Maps dark style on the domains allowed for the key. Other addresses use OpenStreetMap tiles (sample use only).
+    style: ["mahamaham.saasdrifts.com", "localhost", "127.0.0.1"].includes(location.hostname)
+      ? "https://tiles.stadiamaps.com/styles/alidade_smooth_dark.json?api_key=c7b9749a-c516-49b3-82a9-963a74e85c68"
+      : {
+          version: 8,
+          sources: { osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 19,
+            attribution: "© OpenStreetMap contributors" } },
+          layers: [{ id: "osm", type: "raster", source: "osm" }]
+        },
     center: [byId("tank").lng, byId("tank").lat],
     zoom: 15,
     minZoom: 12,
