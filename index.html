@@ -88,7 +88,7 @@ p { margin: 0; }
 .sos.hidden-open { display: none; }
 .fab svg { width: 24px; height: 24px; }
 .notice-map {
-  position: absolute; z-index: 4; left: 12px; right: 12px; top: 128px; padding: 10px 12px; border-radius: 12px;
+  position: absolute; z-index: 4; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 150px); padding: 10px 12px; border-radius: 12px;
   background: rgba(242,199,107,.16); color: var(--warn); font-size: 14px;
 }
 
@@ -161,6 +161,7 @@ p { margin: 0; }
 .stop-top { display: flex; gap: 10px; align-items: center; font-weight: 650; }
 .stop-top .n { color: var(--brass); min-width: 1.4em; }
 .stop-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.stop-acts button { min-width: 44px; }
 .stop-acts button, .mini-chip { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--hair); background: transparent; color: var(--ink); cursor: pointer; }
 .stop-acts button:disabled, .mini-chip:disabled { opacity: .35; cursor: default; }
 .quick-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -184,7 +185,7 @@ p { margin: 0; }
       <input class="search" id="q" type="search" placeholder="Find a temple, station or stay" aria-label="Find a place">
       <div class="chips" id="chips" role="group" aria-label="Show categories"></div>
     </div>
-    <div class="notice-map" id="mapNotice" hidden></div>
+    <div class="notice-map" id="mapNotice" role="status" hidden></div>
     <button class="sos" id="sosBtn" type="button">Need help?</button>
     <button class="fab" id="locate" type="button" aria-label="Show where I am on the map" title="Shows where you are on the map. Your location stays on this phone.">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
@@ -196,14 +197,13 @@ p { margin: 0; }
       </button>
       <div class="sheet-body" id="sheetBody" inert></div>
     </aside>
-    <p class="status-line" id="status" role="status"></p>
   </section>
 
   <!-- NEEDS -->
   <section class="view" id="view-needs" aria-labelledby="needsTitle">
     <div class="page">
       <h1 id="needsTitle" tabindex="-1">What do you need?</h1>
-      <p class="lead">Tap a picture to find it. Tap a red button to call for help now.</p>
+      <p class="lead">Tap a picture to find it. Tap a gold button to call for help now.</p>
       <div class="call-grid">
         <a class="call" href="tel:108"><span class="call-n">108</span><span>Ambulance</span></a>
         <a class="call" href="tel:101"><span class="call-n">101</span><span>Fire engine</span></a>
@@ -240,7 +240,7 @@ p { margin: 0; }
   <section class="view" id="view-help" aria-labelledby="helpTitle" hidden>
     <div class="page">
       <h1 id="helpTitle" tabindex="-1">Help</h1>
-      <p class="lead">Need help now? Tap a button to call. Stay where you are if you can, and ask the nearest volunteer or police officer.</p>
+      <p class="lead">Need help now? Tap a button to call. Ask the nearest volunteer or police officer for help.</p>
       <div class="call-grid">
         <a class="call" href="tel:108"><span class="call-n">108</span><span>Ambulance</span></a>
         <a class="call" href="tel:101"><span class="call-n">101</span><span>Fire engine</span></a>
@@ -259,7 +259,7 @@ p { margin: 0; }
       </div>
       <div class="help-card">
         <h2>Privacy</h2>
-        <p>Your location is used to show you on the map and measure distances. It is not stored or sent anywhere, except when you tap "Walk from here", which shares your location with Google Maps to plan the route. Map tiles come from OpenStreetMap, which can see the area you are viewing.</p>
+        <p>Your location stays on this phone unless you tap a route or directions button. The walking route is worked out by Stadia Maps. Directions open Google Maps. The map is drawn by Stadia Maps on the main site, and by OpenStreetMap on other addresses. Your plan is saved only in this browser.</p>
       </div>
     </div>
   </section>
@@ -277,6 +277,7 @@ p { margin: 0; }
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>Help</button>
   </nav>
 </div>
+<p class="status-line" id="status" role="status"></p>
 
 <script src="maplibre-gl.js"></script>
 <script>
@@ -370,42 +371,42 @@ const PLACES = [
   /* Event services. These have no map position yet: volunteers and staff will mark where they are on the day. */
   { id: "f-toilets", cat: "facility", name: "Toilets", offmap: true, confirmed: false,
     kind: "Toilets for visitors",
-    summary: "Public toilets are set up for the festival. Their places are not marked yet.",
+    summary: "Public toilets are usually provided during the festival. Their places are not marked yet.",
     tips: ["Ask a volunteer where the nearest toilet is.", "Carry some small change and tissues."],
     q: "Public toilet Mahamaham Kumbakonam" },
   { id: "f-water", cat: "facility", name: "Drinking water", offmap: true, confirmed: false,
     kind: "Water points",
-    summary: "Drinking water points are set up along the main routes. Their places are not marked yet.",
+    summary: "Drinking water points are usually set up along the main routes. Their places are not marked yet.",
     tips: ["Carry your own bottle and fill it up.", "Ask a volunteer where the nearest water point is."],
     q: "Drinking water Mahamaham Kumbakonam" },
   { id: "f-food", cat: "facility", name: "Free food counters", offmap: true, confirmed: false,
     kind: "Free food",
-    summary: "Free food counters are set up during the festival. Their places and times are not marked yet.",
+    summary: "Free food counters are usually set up during the festival. Their places and times are not marked yet.",
     tips: ["Ask a volunteer where the food counter is and when it opens.", "Eat before the big crowds come."],
     q: "Free food Mahamaham Kumbakonam" },
   { id: "f-rest", cat: "facility", name: "Rest place", offmap: true, confirmed: false,
     kind: "Shade and seating",
-    summary: "Rest places with shade and seats are set up for families. Their places are not marked yet.",
+    summary: "Rest places with shade and seats are usually provided for families. Their places are not marked yet.",
     tips: ["Sit down and rest if you feel tired or hot.", "Ask a volunteer where the nearest rest place is."],
     q: "Rest place Mahamaham Kumbakonam" },
   { id: "f-dustbin", cat: "facility", name: "Dustbins", offmap: true, confirmed: false,
     kind: "Put your rubbish here",
-    summary: "Dustbins are placed along the main routes. Their places are not marked yet.",
+    summary: "Dustbins are usually placed along the main routes. Their places are not marked yet.",
     tips: ["Put rubbish in a dustbin, not on the road.", "Keep a small bag for your rubbish."],
     q: "Dustbin Mahamaham Kumbakonam" },
   { id: "f-belongings", cat: "facility", name: "Keep your things", offmap: true, confirmed: false,
     kind: "Safe place for bags and shoes",
-    summary: "Places to keep bags, shoes and other things safely are set up for the festival. Their places are not marked yet.",
+    summary: "Places to keep bags, shoes and other things safely are usually provided during the festival. Their places are not marked yet.",
     tips: ["Keep the ticket you are given safe.", "Do not leave valuables with strangers."],
     q: "Cloak room luggage Mahamaham Kumbakonam" },
   { id: "f-police", cat: "help", name: "Police booth", offmap: true, confirmed: false,
     kind: "Police help on the day",
-    summary: "Police booths are set up for the festival. Their places are not marked yet.",
+    summary: "Police booths are usually set up for the festival. Their places are not marked yet.",
     tips: ["Ask a police officer for help if you lose someone.", "Call 100 for police."],
     q: "Police booth Mahamaham Kumbakonam" },
   { id: "f-firstaid", cat: "help", name: "First aid post", offmap: true, confirmed: false,
     kind: "First aid at the festival",
-    summary: "Small first aid posts are set up for the festival. Their places are not marked yet.",
+    summary: "Small first aid posts are usually set up for the festival. Their places are not marked yet.",
     tips: ["Tell the staff what hurts.", "If someone is very ill or hurt, call 108."],
     q: "First aid post Mahamaham Kumbakonam" },
   { id: "f-ambulance", cat: "help", name: "Ambulance: call 108", offmap: true, confirmed: false, call: "108",
@@ -533,7 +534,7 @@ if (typeof maplibregl === "undefined") {
           layers: [{ id: "osm", type: "raster", source: "osm" }]
         },
     center: [byId("tank").lng, byId("tank").lat],
-    zoom: 15,
+    zoom: 16,
     minZoom: 12,
     maxZoom: 19,
     attributionControl: { compact: true }
@@ -567,6 +568,7 @@ function showYou(pos) {
     } else youMarker.setLngLat([state.you.lng, state.you.lat]);
     map.easeTo({ center: [state.you.lng, state.you.lat], zoom: Math.max(map.getZoom(), 16), padding: mapPadding(), duration: reduceMotion ? 0 : 350 });
   }
+  clearRoute();
   announce("Your location is shown on the map.");
   renderAll();
 }
@@ -612,6 +614,7 @@ async function showRoute(p) {
     });
     if (!r.ok) throw new Error("route " + r.status);
     const data = await r.json();
+    if (state.selected !== p.id) return; // the visitor moved on while the route loaded
     const coords = decodePolyline6(data.trip.legs[0].shape);
     const fc = { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: coords } }] };
     if (map.getSource("route")) map.getSource("route").setData(fc);
@@ -642,6 +645,7 @@ function select(id, openSheet) {
     document.getElementById("q").value = "";
     syncChips();
   }
+  clearTimeout(searchTimer);
   if (state.route && state.route.id !== id) clearRoute();
   state.selected = id;
   if (openSheet) setSheet(true);
@@ -781,7 +785,7 @@ function planText() {
   const bring = BRING.filter(b => state.meta.bring[b]);
   if (bring.length) { lines.push(""); lines.push("To bring: " + bring.join(", ")); }
   lines.push("");
-  lines.push("If we get separated: stay where you are, go to the meeting point, and ask a police officer or volunteer. Emergency 112. Ambulance 108.");
+  lines.push("If we get separated: go to the meeting point. If you cannot get there, stay in one place and ask a police officer or volunteer. Emergency 112. Ambulance 108.");
   return lines.join("\n");
 }
 function renderPlanPreview() {
@@ -799,7 +803,7 @@ function renderPlan() {
   const lead = document.getElementById("planLead");
   list.innerHTML = "";
   const count = state.plan.length + (state.plan.length === 1 ? " stop" : " stops") + ".";
-  lead.textContent = !readOk || !saveOk
+  lead.textContent = !saveOk
     ? count + " This browser is not keeping your plan, so it will be lost when you close the page."
     : "Set the meeting point and times, then share the plan with your family. " + count;
 
