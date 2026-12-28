@@ -452,6 +452,94 @@ const PLACES = [
     q: "Fire station Kumbakonam" }
 ];
 
+/* Tamil text for each place. Sample pins reuse their base entry and add "(மாதிரி k)". */
+const PLACE_TA = {
+  tank: { name: "மகாமகக் குளம்", kind: "திருவிழாவின் மையம்",
+    summary: "மகாமகத்தின் மையத்தில் உள்ள பெரிய புனிதக் குளம். திருவிழாவின் போது பக்தர்கள் இங்கு நீராடுவார்கள், திருவிழாத் தெய்வங்கள் குளத்திற்குக் கொண்டு வரப்படும்.",
+    tips: ["முக்கிய நீராடல் நிகழ்வு இங்கேதான் நடைபெறும், எனவே மிகப் பெரிய கூட்டத்தை எதிர்பாருங்கள்.",
+           "நீராடுவது ஆபத்தானது. அன்றைய அதிகாரபூர்வ அறிவிப்புகளைப் பாருங்கள், நீந்தத் தெரியாவிட்டால் தண்ணீரில் இறங்காதீர்கள், குழந்தைகளைக் கையெட்டும் தூரத்தில் வையுங்கள்.",
+           "குறிக்கப்பட்ட பகுதிகளிலேயே இருங்கள், போலீஸ் மற்றும் தன்னார்வலர்களின் அறிவுறுத்தல்களைப் பின்பற்றுங்கள்."] },
+  adi: { name: "ஆதி கும்பேஸ்வரர் கோயில்", kind: "சிவன் கோயில், குளத்திலிருந்து சிறு நடை தூரத்தில்",
+    summary: "குளத்திலிருந்து சிறு நடை தூரத்தில் உள்ள முக்கியமான சிவன் கோயில், மகாமகக் கதையுடன் நெருங்கிய தொடர்புடையது.",
+    tips: ["நாகரிகமான உடை அணியுங்கள், நுழைவாயிலில் காலணிகளைக் கழற்றுங்கள்.", "திருவிழா நாட்களில் வரிசை இருக்கும். சீக்கிரம் செல்லுங்கள்."] },
+  sarangapani: { name: "சாரங்கபாணி கோயில்", kind: "ஊரிலுள்ள விஷ்ணு கோயில்",
+    summary: "ஊரிலுள்ள விஷ்ணு கோயில், புகழ்பெற்ற 108 திவ்ய தேசங்களில் ஒன்று.",
+    tips: ["திருவிழா நாட்களில் நேரங்கள் மாறலாம், திறக்கும் நேரத்தைச் சரிபாருங்கள்."] },
+  ramaswamy: { name: "ராமசாமி கோயில்", kind: "குளத்திலிருந்து சிறு நடை தூரத்தில்",
+    summary: "ஊர் மையத்தில் உள்ள விஷ்ணு கோயில், குளத்திலிருந்தும் முக்கியத் தெருக்களிலிருந்தும் சிறு நடை தூரத்தில்.",
+    tips: ["கோயில் சுற்றுவழியில் நடந்து செல்பவர்களுக்கு இது நல்ல நிறுத்தம்."] },
+  kasi: { name: "காசி விசுவநாதர் கோயில்", kind: "பழைய ஊரிலுள்ள சிவன் கோயில்",
+    summary: "பழைய ஊரிலுள்ள சிவன் கோயில். இதன் இடம் இன்னும் சரிபார்க்கப்படவில்லை, எனவே இங்கே பட்டியலிடப்பட்டுள்ளது ஆனால் வரைபடத்தில் காட்டப்படவில்லை.",
+    tips: ["உங்கள் வழியைத் திட்டமிடுவதற்கு முன் அதன் திருவிழா ஏற்பாடுகளைக் கோயில் அலுவலகத்திடம் சரிபாருங்கள்."] },
+  nageswaran: { name: "நாகேஸ்வரசுவாமி கோயில்", kind: "கிரகங்களின் சந்நிதி",
+    summary: "ராகுவுடன் தொடர்புடைய நவகிரகக் கோயில். இதன் இடம் இன்னும் சரிபார்க்கப்படவில்லை, எனவே இங்கே பட்டியலிடப்பட்டுள்ளது ஆனால் வரைபடத்தில் காட்டப்படவில்லை.",
+    tips: ["திருவிழா நாட்களில் சந்நிதி வரிசைகள் நீளமாக இருக்கலாம். கூடுதல் நேரம் ஒதுக்குங்கள்."] },
+  darasuram: { name: "தாராசுரம் ஐராவதேஸ்வரர் கோயில்", kind: "ஒரு நாள் பயணம், யுனெஸ்கோ உலக பாரம்பரியத் தளம்",
+    summary: "யுனெஸ்கோ பட்டியலில் உள்ள பெரிய வாழும் சோழர் கோயில்களில் ஒன்று, கும்பகோணத்திலிருந்து சிறு கார் பயண தூரத்தில். வரைபடத்தில் காட்டப்படவில்லை.",
+    tips: ["புறப்படுவதற்கு முன்பே திரும்பும் பயணத்தை ஏற்பாடு செய்யுங்கள்."] },
+  rail: { name: "கும்பகோணம் ரயில் நிலையம் (KMU)", kind: "தெற்கு ரயில்வே நிலையம்",
+    summary: "ஊரின் ரயில் நிலையம். அருகில் ஆட்டோக்களும் டாக்சிகளும் காத்திருக்கும், புதிய பேருந்து நிலையம் சுமார் 1 கி.மீ தூரத்தில் உள்ளது.",
+    tips: ["திருவிழாப் பயணத்திற்கு ரயில் டிக்கெட்டுகளை முன்கூட்டியே பதிவு செய்யுங்கள்.", "நிலையத்தில் ஆட்டோக்களும் டாக்சிகளும் அடுத்த பயணத்திற்குக் காத்திருக்கும்."] },
+  bus: { name: "புதிய பேருந்து நிலையம்", kind: "நகரங்களுக்கிடையிலான பேருந்து மையம்",
+    summary: "நகரங்களுக்கிடையிலான பேருந்துகளுக்கான முக்கிய பேருந்து நிலையம். அருகில் ஹோட்டல்கள் உள்ளன.",
+    tips: ["வந்தவுடன் நிறுத்துமிடத்தையும் வசதிகளையும் சரிபாருங்கள். திருவிழாக் காலத்தில் ஏற்பாடுகள் மாறலாம்."] },
+  stay1: { name: "ஹோட்டல் மெட்ரோ", kind: "ரயில் நிலையத்திற்கு அருகில்",
+    summary: "ரயில் நிலையத்திற்கு அருகில் இருப்பதாகத் தெரிவிக்கப்பட்டுள்ளது. ஒரு பார்வையாளரால் சரிபார்க்கப்படவில்லை.",
+    tips: ["பயணம் செய்வதற்கு முன் கட்டணங்களையும் கிடைப்பையும் நேரடியாக உறுதி செய்யுங்கள்."] },
+  stay2: { name: "ரமணாவின் ஹோம் ஸ்டே", kind: "ரயில் நிலையத்திற்கு அருகில் உள்ள ஹோம் ஸ்டே",
+    summary: "ரயில் நிலையத்திற்கு அருகில் இருப்பதாகத் தெரிவிக்கப்பட்டுள்ளது. ஒரு பார்வையாளரால் சரிபார்க்கப்படவில்லை.",
+    tips: ["முன்பதிவு செய்வதற்கு முன் தற்போதைய கிடைப்பையும் கூகுள் மேப்ஸில் நடை தூரத்தையும் சரிபாருங்கள்."] },
+  stay3: { name: "சிவமுருகன் ஹோட்டல்", kind: "60 அடி சாலை, பேருந்து நிலையத்திற்கு அருகில்",
+    summary: "புதிய பேருந்து நிலையத்திற்கு அருகில் 60 அடி சாலையில் இருப்பதாகத் தெரிவிக்கப்பட்டுள்ளது. ஒரு பார்வையாளரால் சரிபார்க்கப்படவில்லை.",
+    tips: ["செல்வதற்கு முன் தற்போதைய வசதிகளையும் கட்டணங்களையும் உறுதி செய்யுங்கள்."] },
+  hospital: { name: "அரசு மருத்துவமனை", kind: "மருத்துவ உதவி",
+    summary: "ஊரின் முக்கிய அரசு மருத்துவமனை. இதன் இடம் இன்னும் சரிபார்க்கப்படவில்லை, எனவே இங்கே பட்டியலிடப்பட்டுள்ளது ஆனால் வரைபடத்தில் காட்டப்படவில்லை.",
+    tips: ["அவசரம்: 112. ஆம்புலன்ஸ்: 108. மருத்துவமனை எண்ணைச் சேமித்து, அன்று அதை உறுதி செய்யுங்கள்."] },
+  tourist: { name: "சுற்றுலா மற்றும் திருவிழா உதவி மையம்", kind: "தகவல்",
+    summary: "குளத்தைச் சுற்றியும் பேருந்து நிலையத்திலும் உதவி மையங்கள் உள்ளன. அவற்றின் இடங்கள் ஒவ்வொரு திருவிழாவிலும் மாறும், எனவே அவை வரைபடத்தில் காட்டப்படவில்லை.",
+    tips: ["வந்ததும் அருகிலுள்ள உதவி மையம் எங்கே என்று தன்னார்வலர்களிடமோ போலீசாரிடமோ கேளுங்கள்."] },
+  "f-toilets": { name: "கழிப்பறைகள்", kind: "பார்வையாளர்களுக்கான கழிப்பறைகள்",
+    summary: "திருவிழாவின் போது பொதுக் கழிப்பறைகள் பொதுவாக ஏற்பாடு செய்யப்படும். அவற்றின் இடங்கள் இன்னும் குறிக்கப்படவில்லை.",
+    tips: ["அருகிலுள்ள கழிப்பறை எங்கே என்று தன்னார்வலரிடம் கேளுங்கள்.", "சிறிய சில்லறைக் காசுகளையும் டிஷ்யூ பேப்பரையும் எடுத்துச் செல்லுங்கள்."] },
+  "f-water": { name: "குடிநீர்", kind: "தண்ணீர் நிலையங்கள்",
+    summary: "முக்கிய வழிகளில் குடிநீர் நிலையங்கள் பொதுவாக அமைக்கப்படும். அவற்றின் இடங்கள் இன்னும் குறிக்கப்படவில்லை.",
+    tips: ["உங்கள் சொந்த பாட்டிலை எடுத்துச் சென்று நிரப்பிக் கொள்ளுங்கள்.", "அருகிலுள்ள தண்ணீர் நிலையம் எங்கே என்று தன்னார்வலரிடம் கேளுங்கள்."] },
+  "f-food": { name: "இலவச உணவுக் கவுண்டர்கள்", kind: "இலவச உணவு",
+    summary: "திருவிழாவின் போது இலவச உணவுக் கவுண்டர்கள் பொதுவாக அமைக்கப்படும். அவற்றின் இடங்களும் நேரங்களும் இன்னும் குறிக்கப்படவில்லை.",
+    tips: ["உணவுக் கவுண்டர் எங்கே, எப்போது திறக்கும் என்று தன்னார்வலரிடம் கேளுங்கள்.", "பெரும் கூட்டம் வருவதற்கு முன் சாப்பிடுங்கள்."] },
+  "f-rest": { name: "ஓய்வு இடம்", kind: "நிழலும் இருக்கைகளும்",
+    summary: "நிழலும் இருக்கைகளும் கொண்ட ஓய்வு இடங்கள் பொதுவாகக் குடும்பங்களுக்காக ஏற்பாடு செய்யப்படும். அவற்றின் இடங்கள் இன்னும் குறிக்கப்படவில்லை.",
+    tips: ["களைப்பாகவோ வெப்பமாகவோ உணர்ந்தால் உட்கார்ந்து ஓய்வெடுங்கள்.", "அருகிலுள்ள ஓய்வு இடம் எங்கே என்று தன்னார்வலரிடம் கேளுங்கள்."] },
+  "f-dustbin": { name: "குப்பைத் தொட்டிகள்", kind: "குப்பையை இங்கே போடுங்கள்",
+    summary: "முக்கிய வழிகளில் குப்பைத் தொட்டிகள் பொதுவாக வைக்கப்படும். அவற்றின் இடங்கள் இன்னும் குறிக்கப்படவில்லை.",
+    tips: ["குப்பையைச் சாலையில் போடாமல் தொட்டியில் போடுங்கள்.", "உங்கள் குப்பைக்கு ஒரு சிறிய பை வைத்துக் கொள்ளுங்கள்."] },
+  "f-belongings": { name: "உங்கள் பொருட்களை வைக்க", kind: "பைகளும் காலணிகளும் வைக்கும் பாதுகாப்பான இடம்",
+    summary: "பைகள், காலணிகள் மற்ற பொருட்களைப் பாதுகாப்பாக வைக்கும் இடங்கள் திருவிழாவின் போது பொதுவாக ஏற்பாடு செய்யப்படும். அவற்றின் இடங்கள் இன்னும் குறிக்கப்படவில்லை.",
+    tips: ["உங்களுக்குக் கொடுக்கப்படும் டோக்கனைப் பத்திரமாக வையுங்கள்.", "விலை உயர்ந்த பொருட்களை அந்நியர்களிடம் விட்டுச் செல்லாதீர்கள்."] },
+  "f-police": { name: "போலீஸ் சாவடி", kind: "அன்று போலீஸ் உதவி",
+    summary: "திருவிழாவிற்காக போலீஸ் சாவடிகள் பொதுவாக அமைக்கப்படும். அவற்றின் இடங்கள் இன்னும் குறிக்கப்படவில்லை.",
+    tips: ["யாரையாவது தொலைத்தால் போலீஸ் அதிகாரியிடம் உதவி கேளுங்கள்.", "போலீசுக்கு 100 என்ற எண்ணை அழையுங்கள்."] },
+  "f-firstaid": { name: "முதலுதவி மையம்", kind: "திருவிழாவில் முதலுதவி",
+    summary: "திருவிழாவிற்காக சிறிய முதலுதவி மையங்கள் பொதுவாக அமைக்கப்படும். அவற்றின் இடங்கள் இன்னும் குறிக்கப்படவில்லை.",
+    tips: ["எங்கே வலிக்கிறது என்று ஊழியர்களிடம் சொல்லுங்கள்.", "யாருக்காவது மிகவும் உடல்நலக்குறைவு அல்லது காயம் இருந்தால் 108-ஐ அழையுங்கள்."] },
+  "f-ambulance": { name: "ஆம்புலன்ஸ்: 108 ஐ அழையுங்கள்", kind: "அவசர ஆம்புலன்ஸ்",
+    summary: "ஆம்புலன்சுக்கு 108 ஐ அழையுங்கள். நீங்கள் எங்கே இருக்கிறீர்கள், என்ன நடந்தது என்று சொல்லுங்கள்.",
+    tips: ["பாதிக்கப்பட்டவருடன் இருந்து அவரை அமைதியாக வையுங்கள்.", "மோசமாகக் காயமடைந்தவரை, ஆபத்தில் இல்லாவிட்டால், நகர்த்த வேண்டாம்."] },
+  "f-fire": { name: "தீயணைப்பு வண்டி: 101 ஐ அழையுங்கள்", kind: "தீயணைப்புச் சேவை",
+    summary: "தீயணைப்புச் சேவைக்கு 101 ஐ அழையுங்கள். தீ எங்கே என்று சொல்லுங்கள்.",
+    tips: ["புகையிலிருந்தும் தீயிலிருந்தும் விலகிச் செல்லுங்கள்.", "போலீஸ் அதிகாரியிடமோ தன்னார்வலரிடமோ இதையும் சொல்லுங்கள்."] }
+};
+// The text for a place in the current language. English falls back to the data above.
+function pt(p) {
+  const en = { name: p.name, kind: p.kind, summary: p.summary, tips: p.tips || [] };
+  if (lang !== "ta") return en;
+  const base = p.sample ? p.id.replace(/-s\d+$/, "") : p.id;
+  const ta = PLACE_TA[base];
+  if (!ta) return en;
+  const m = p.sample ? p.id.match(/-s(\d+)$/) : null;
+  return { name: m ? ta.name + " (மாதிரி " + m[1] + ")" : ta.name, kind: ta.kind, summary: ta.summary, tips: ta.tips };
+}
+
 /* SAMPLE ONLY: made-up demo pins within about 1 km of the tank, on different streets.
    They are labelled as samples in the app. Replace them with the organisers' real positions. */
 (function addSamplePins() {
@@ -541,7 +629,7 @@ const QUICK = [
 ];
 
 const byId = id => PLACES.find(p => p.id === id) || null;
-const visible = p => !!p && state.active.has(p.cat) && (!state.query || (p.name + " " + p.summary).toLowerCase().includes(state.query));
+const visible = p => !!p && state.active.has(p.cat) && (!state.query || (p.name + " " + p.summary + " " + pt(p).name + " " + pt(p).summary).toLowerCase().includes(state.query));
 const drawn = p => !p.offmap;
 const hasPos = p => typeof p.lat === "number" && typeof p.lng === "number";
 
@@ -625,7 +713,7 @@ if (typeof maplibregl === "undefined") {
     el.className = "marker";
     el.style.background = COLORS[p.cat];
     el.textContent = CATS[p.cat].glyph;
-    el.setAttribute("aria-label", p.name);
+    el.setAttribute("aria-label", pt(p).name);
     el.addEventListener("click", e => { e.stopPropagation(); select(p.id, true); });
     markers[p.id] = { el, marker: new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([p.lng, p.lat]).addTo(map) };
   });
@@ -746,15 +834,14 @@ function renderSheet() {
   sheet.hidden = false;
   const inPlan = state.plan.includes(p.id);
   const kind = document.createElement("div"); kind.className = "kind"; kind.style.color = COLORS[p.cat];
-  // The place's own kind line is written in English only, so in Tamil the card shows just the translated category.
-  kind.textContent = t("chip_" + p.cat) + (lang === "en" ? " · " + p.kind : "");
-  const h = document.createElement("h2"); h.textContent = p.name; h.tabIndex = -1;
+  kind.textContent = t("chip_" + p.cat) + " · " + pt(p).kind;
+  const h = document.createElement("h2"); h.textContent = pt(p).name; h.tabIndex = -1;
   const peek = document.createElement("p"); peek.className = "peek";
   peek.textContent = !hasPos(p) ? "" : state.you ? fmtDist(haversine(state.you, p)) + " " + t("away") : t("turn_loc");
-  const sum = document.createElement("p"); sum.className = "sum"; sum.textContent = p.summary;
+  const sum = document.createElement("p"); sum.className = "sum"; sum.textContent = pt(p).summary;
   const h3 = document.createElement("h3"); h3.textContent = t("good");
   const ul = document.createElement("ul");
-  p.tips.forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+  pt(p).tips.forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
   const acts = document.createElement("div"); acts.className = "big-actions";
   const dir = document.createElement("a");
   dir.className = "btn primary";
@@ -834,12 +921,12 @@ document.getElementById("q").addEventListener("input", e => {
 function togglePlan(id) {
   const p = byId(id);
   const i = state.plan.indexOf(id);
-  if (i === -1) { state.plan.push(id); announce("Added " + p.name + " to your plan."); }
+  if (i === -1) { state.plan.push(id); announce("Added " + pt(p).name + " to your plan."); }
   else {
     state.plan.splice(i, 1);
     delete state.meta.times[id];
     saveMeta();
-    announce("Removed " + p.name + " from your plan.");
+    announce("Removed " + pt(p).name + " from your plan.");
   }
   savePlan();
   renderAll();
@@ -863,7 +950,7 @@ function planText() {
   state.plan.forEach((id, i) => {
     const p = byId(id);
     const t = state.meta.times[id];
-    lines.push((i + 1) + ". " + (t ? t + "  " : "") + p.name);
+    lines.push((i + 1) + ". " + (t ? t + "  " : "") + pt(p).name);
   });
   const bring = BRING.filter(b => state.meta.bring[b]);
   if (bring.length) { lines.push(""); lines.push("To bring: " + bring.join(", ")); }
@@ -914,27 +1001,27 @@ function renderPlan() {
     const stop = document.createElement("div"); stop.className = "stop";
     const top = document.createElement("div"); top.className = "stop-top";
     const n = document.createElement("span"); n.className = "n"; n.textContent = (idx + 1) + ".";
-    const name = document.createElement("span"); name.textContent = p.name;
+    const name = document.createElement("span"); name.textContent = pt(p).name;
     top.append(n, name);
     const time = document.createElement("input");
     time.type = "time"; time.className = "plan-input"; time.value = state.meta.times[id] || "";
-    time.setAttribute("aria-label", "Time for " + p.name);
+    time.setAttribute("aria-label", "Time for " + pt(p).name);
     time.addEventListener("change", () => {
       if (time.value) state.meta.times[id] = time.value; else delete state.meta.times[id];
       saveMeta(); renderPlanPreview();
     });
     const acts = document.createElement("div"); acts.className = "stop-acts";
     const open = document.createElement("button"); open.type = "button"; open.textContent = "Map";
-    open.setAttribute("aria-label", "Show " + p.name + " on the map");
+    open.setAttribute("aria-label", "Show " + pt(p).name + " on the map");
     open.addEventListener("click", () => { showView("map"); select(id, true); });
     const up = document.createElement("button"); up.type = "button"; up.textContent = "↑"; up.disabled = idx === 0;
-    up.setAttribute("aria-label", "Move " + p.name + " up"); up.dataset.move = id + ":up";
+    up.setAttribute("aria-label", "Move " + pt(p).name + " up"); up.dataset.move = id + ":up";
     up.addEventListener("click", () => movePlan(id, -1));
     const dn = document.createElement("button"); dn.type = "button"; dn.textContent = "↓"; dn.disabled = idx === state.plan.length - 1;
-    dn.setAttribute("aria-label", "Move " + p.name + " down"); dn.dataset.move = id + ":down";
+    dn.setAttribute("aria-label", "Move " + pt(p).name + " down"); dn.dataset.move = id + ":down";
     dn.addEventListener("click", () => movePlan(id, 1));
     const rm = document.createElement("button"); rm.type = "button"; rm.textContent = "Remove";
-    rm.setAttribute("aria-label", "Remove " + p.name + " from your plan");
+    rm.setAttribute("aria-label", "Remove " + pt(p).name + " from your plan");
     rm.addEventListener("click", () => togglePlan(id));
     acts.append(open, up, dn, rm);
     stop.append(top, time, acts);
@@ -1020,7 +1107,7 @@ function renderPlaces() {
   document.getElementById("placesTitle").textContent = state.need ? state.need.label : "All places";
   document.getElementById("showAll").hidden = !state.need;
   const items = PLACES.filter(p => !hasSamples(p) && state.active.has(p.cat)
-    && (!state.query || (p.name + " " + p.summary).toLowerCase().includes(state.query))
+    && (!state.query || (p.name + " " + p.summary + " " + pt(p).name + " " + pt(p).summary).toLowerCase().includes(state.query))
     && (!state.need || state.need.ids.includes(p.id)));
   if (!items.length) {
     const e = document.createElement("p"); e.className = "empty";
@@ -1031,13 +1118,13 @@ function renderPlaces() {
     const b = document.createElement("button");
     b.type = "button"; b.className = "row";
     const dot = document.createElement("span"); dot.className = "dot"; dot.style.background = COLORS[p.cat];
-    const t = document.createElement("div");
-    const n = document.createElement("div"); n.className = "name"; n.textContent = p.name;
+    const tb = document.createElement("div");
+    const n = document.createElement("div"); n.className = "name"; n.textContent = pt(p).name;
     const m = document.createElement("div"); m.className = "meta";
-    m.textContent = CATS[p.cat].label + " · " + p.kind + (state.you && hasPos(p) ? " · " + fmtDist(haversine(state.you, p)) : "");
-    t.append(n, m);
+    m.textContent = t("chip_" + p.cat) + " · " + pt(p).kind + (state.you && hasPos(p) ? " · " + fmtDist(haversine(state.you, p)) : "");
+    tb.append(n, m);
     const go = document.createElement("span"); go.setAttribute("aria-hidden", "true"); go.textContent = "›";
-    b.append(dot, t, go);
+    b.append(dot, tb, go);
     b.addEventListener("click", () => { showView("map"); select(p.id, true); });
     list.appendChild(b);
   });
@@ -1131,7 +1218,7 @@ function applyLang() {
     [chipBtns[key], listChipBtns[key]].forEach(b => { b.innerHTML = '<span class="dot" style="background:' + COLORS[key] + '"></span>' + t("chip_" + key); });
   });
   Array.from(needGrid.children).forEach((b, i) => { b.children[1].textContent = t(NEEDS[i].key); });
-  renderAll(); renderPlaces(); renderPlan();
+  renderAll(); renderPlaces(); renderPlan(); renderSheet();
 }
 document.getElementById("langBtn").addEventListener("click", () => {
   lang = lang === "ta" ? "en" : "ta";
