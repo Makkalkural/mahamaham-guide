@@ -271,7 +271,7 @@ p { margin: 0; }
       </div>
       <div class="help-card">
         <h2>Privacy</h2>
-        <p>Your location stays on this phone unless you tap a route or directions button. The walking route is worked out by Stadia Maps. Directions open Google Maps. The map is drawn by Stadia Maps on the main site, and by OpenStreetMap on other addresses. Your plan is saved only in this browser.</p>
+        <p>Your location stays on this phone unless you tap a route or directions button. The walking route is worked out by Stadia Maps. Directions open Google Maps. The map is drawn by Stadia Maps on this site and on the Vercel address. Your plan is saved only in this browser.</p>
       </div>
     </div>
   </section>
@@ -458,8 +458,11 @@ const PLACES = [
 })();
 // Every place id for a need: the real entry plus its sample pins.
 function idsFor(baseId) {
-  return [baseId].concat(PLACES.filter(p => p.id.indexOf(baseId + "-s") === 0).map(p => p.id));
+  const samples = PLACES.filter(p => p.id.indexOf(baseId + "-s") === 0).map(p => p.id);
+  return samples.length ? samples : [baseId];
 }
+// A place is hidden from lists when sample pins replace it.
+const hasSamples = p => PLACES.some(q => q.sample && q.id.indexOf(p.id + "-s") === 0);
 
 const HELP = [
   { k: "Medical", q: "hospital near Mahamaham tank Kumbakonam" },
@@ -551,6 +554,14 @@ sheetToggle.addEventListener("click", () => setSheet(!state.sheetOpen));
 function mapPadding() { return { top: 80, bottom: state.sheetOpen ? sheet.offsetHeight : 150, left: 20, right: 20 }; }
 
 /* ---------- Map (optional: the lists still work if the library fails to load) ---------- */
+// Each address has its own Stadia key, locked to that address. Other addresses fall back to OpenStreetMap.
+const STADIA_KEYS = {
+  "mahamaham.saasdrifts.com": "c7b9749a-c516-49b3-82a9-963a74e85c68",
+  "mahamaham-guide.vercel.app": "a151f628-8790-4aff-a85c-3a6aa128a067",
+  "localhost": "c7b9749a-c516-49b3-82a9-963a74e85c68",
+  "127.0.0.1": "c7b9749a-c516-49b3-82a9-963a74e85c68"
+};
+const stadiaKey = STADIA_KEYS[location.hostname] || null;
 let map = null;
 const markers = {};
 let youMarker = null;
@@ -565,8 +576,8 @@ if (typeof maplibregl === "undefined") {
   map = new maplibregl.Map({
     container: "map",
     // Stadia Maps dark style on the domains allowed for the key. Other addresses use OpenStreetMap tiles (sample use only).
-    style: ["mahamaham.saasdrifts.com", "localhost", "127.0.0.1"].includes(location.hostname)
-      ? "https://tiles.stadiamaps.com/styles/alidade_smooth_dark.json?api_key=c7b9749a-c516-49b3-82a9-963a74e85c68"
+    style: stadiaKey
+      ? "https://tiles.stadiamaps.com/styles/alidade_smooth_dark.json?api_key=" + stadiaKey
       : {
           version: 8,
           sources: { osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 19,
@@ -624,8 +635,7 @@ locateBtn.addEventListener("click", locate);
 
 /* ---------- Walking route inside the app ---------- */
 // Uses Stadia's pedestrian routing. It only works on the domains allowed for the key (and localhost), so the button is hidden elsewhere.
-const STADIA_KEY = "c7b9749a-c516-49b3-82a9-963a74e85c68";
-const onStadia = ["mahamaham.saasdrifts.com", "localhost", "127.0.0.1"].includes(location.hostname);
+const onStadia = !!stadiaKey;
 state.route = null;
 function decodePolyline6(str) {
   let index = 0, lat = 0, lng = 0;
@@ -648,7 +658,7 @@ function clearRoute() {
 async function showRoute(p) {
   if (!map || !state.you || !drawn(p) || !hasPos(p)) return;
   try {
-    const r = await fetch("https://api.stadiamaps.com/route/v1?api_key=" + STADIA_KEY, {
+    const r = await fetch("https://api.stadiamaps.com/route/v1?api_key=" + stadiaKey, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ locations: [{ lat: state.you.lat, lon: state.you.lng }, { lat: p.lat, lon: p.lng }], costing: "pedestrian" })
     });
@@ -960,7 +970,7 @@ function renderPlaces() {
   list.innerHTML = "";
   document.getElementById("placesTitle").textContent = state.need ? state.need.label : "All places";
   document.getElementById("showAll").hidden = !state.need;
-  const items = PLACES.filter(p => state.active.has(p.cat)
+  const items = PLACES.filter(p => !hasSamples(p) && state.active.has(p.cat)
     && (!state.query || (p.name + " " + p.summary).toLowerCase().includes(state.query))
     && (!state.need || state.need.ids.includes(p.id)));
   if (!items.length) {

@@ -2,7 +2,7 @@
    Caches the app files and the MapLibre library so the lists, plan and help still open on a weak signal.
    Map tiles are not cached: the map needs a connection to load them.
    Bump CACHE when any cached file changes, so visitors get the new version. */
-const CACHE = "mahamaham-v14";
+const CACHE = "mahamaham-v15";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",
   "./maplibre-gl.css", "./maplibre-gl.js"];
 const CDN = [];
