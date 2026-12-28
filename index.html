@@ -724,7 +724,7 @@ function renderSheet() {
   kind.textContent = CATS[p.cat].label + " · " + p.kind;
   const h = document.createElement("h2"); h.textContent = p.name; h.tabIndex = -1;
   const peek = document.createElement("p"); peek.className = "peek";
-  peek.textContent = state.you && hasPos(p) ? fmtDist(haversine(state.you, p)) + " away" : "";
+  peek.textContent = !hasPos(p) ? "" : state.you ? fmtDist(haversine(state.you, p)) + " away" : "Turn on location to see how far it is";
   const sum = document.createElement("p"); sum.className = "sum"; sum.textContent = p.summary;
   const h3 = document.createElement("h3"); h3.textContent = "Good to know";
   const ul = document.createElement("ul");
