@@ -40,11 +40,12 @@ p { margin: 0; }
 /* One screen: view above, tab bar below. Side insets handle landscape notches. */
 .app { position: fixed; inset: 0; display: grid; grid-template-rows: 1fr auto; }
 .view { position: relative; min-height: 0; overflow: hidden; }
+
 .tabbar {
   display: grid; grid-template-columns: repeat(5, 1fr); background: var(--panel); border-top: 1px solid var(--hair);
   padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px);
 }
-.tab { min-height: 58px; background: none; border: 0; display: grid; place-items: center; gap: 2px; color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer; }
+.tab { min-height: 58px; background: none; border: 0; display: grid; place-items: center; gap: 2px; color: var(--muted); font-size: 15px; font-weight: 600; cursor: pointer; }
 .tab[aria-current="page"] { color: var(--brass); }
 .tab svg { width: 22px; height: 22px; }
 
@@ -60,7 +61,7 @@ p { margin: 0; }
   background: var(--chip-bg); color: var(--ink); font: inherit; box-shadow: 0 8px 24px rgba(0,0,0,.35);
 }
 .search::placeholder { color: var(--muted); }
-.chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; -webkit-mask-image: linear-gradient(to right, #000 86%, transparent); mask-image: linear-gradient(to right, #000 86%, transparent); }
 .chips::-webkit-scrollbar { display: none; }
 .chip {
   flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hair);
@@ -133,7 +134,7 @@ p { margin: 0; }
 .empty-sheet { text-align: center; color: var(--muted); padding: 12px 0 6px; }
 
 /* Pages */
-.page { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: calc(env(safe-area-inset-top, 0px) + 16px) max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
+.page { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: calc(env(safe-area-inset-top, 0px) + 16px) max(16px, env(safe-area-inset-right, 0px)) 120px max(16px, env(safe-area-inset-left, 0px)); }
 .page h1 { font-size: 28px; margin-bottom: 4px; }
 .page h1:focus { outline: none; }
 .page .lead { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
@@ -142,7 +143,7 @@ p { margin: 0; }
   padding: 12px; border-radius: 14px; border: 1px solid var(--hair); background: var(--panel); margin-bottom: 8px; cursor: pointer;
 }
 .row .name { font-weight: 650; }
-.row .meta { font-size: 14px; color: var(--muted); }
+.row .meta { font-size: 15px; color: var(--muted); }
 .plan-row { grid-template-columns: 14px minmax(0, 1fr); row-gap: 10px; cursor: default; }
 .plan-row .move { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; }
 .plan-row .move button { min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--hair); background: transparent; }
@@ -168,6 +169,8 @@ p { margin: 0; }
 .list-controls { display: grid; gap: 10px; margin-bottom: 12px; }
 .list-controls .btn { justify-self: start; }
 .status-line { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.toast { position: absolute; top: 120px; left: 50%; transform: translateX(-50%); z-index: 20; max-width: 88%; background: var(--panel); color: var(--ink); padding: 12px 16px; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.35); font-size: 15px; line-height: 1.4; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.toast.show { opacity: 1; }
 .plan-block { display: grid; gap: 10px; padding: 14px; margin-bottom: 12px; border-radius: 16px; border: 1px solid var(--hair); background: var(--panel); }
 .plan-block h2 { font-size: 17px; }
 .plan-input { font: inherit; width: 100%; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--hair); background: var(--bg); color: var(--ink); }
@@ -182,7 +185,7 @@ p { margin: 0; }
 .quick-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .check-row { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
 .check-row input { width: 24px; height: 24px; accent-color: var(--brass); }
-.plan-note { color: var(--muted); font-size: 14px; }
+.plan-note { color: var(--muted); font-size: 15px; }
 
 /* On a wide screen the app keeps its phone layout: a 430 px column in the middle. */
 @media (min-width: 600px) {
@@ -208,7 +211,7 @@ p { margin: 0; }
     </div>
     <div class="notice-map" id="mapNotice" role="status" hidden></div>
     <button class="sos" id="sosBtn" type="button"><span id="sosText">Need help?</span></button>
-    <button class="fab" id="locate" type="button" data-i18n-aria="locate_aria" data-i18n-title="locate_title" aria-label="Show where I am on the map" title="Shows where you are on the map. Your location stays on this phone.">
+    <button class="fab" id="locate" type="button" data-i18n-aria="locate_aria" data-i18n-title="locate_title" aria-label="Show where I am on the map" title="Shows where you are on the map. Your location stays on this phone unless you tap a route or directions button.">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
     </button>
     <aside class="sheet" id="sheet" aria-label="Selected place">
@@ -225,7 +228,13 @@ p { margin: 0; }
     <div class="page">
       <div class="top-row"><button class="pill" id="langBtn" type="button">தமிழ்</button><button class="pill" id="themeBtn" type="button">Light</button></div>
       <h1 id="needsTitle" tabindex="-1"><span data-i18n="needs_title">What do you need?</span></h1>
-      <p class="lead"><span data-i18n="needs_lead">Tap a picture to find it. Tap a gold button to call for help now.</span></p>
+      <p class="lead"><span data-i18n="needs_lead">Tap a picture to find it. Tap a big button to call for help now.</span></p>
+      <div class="call-grid">
+        <a class="call" href="tel:108"><span class="call-n">108</span><span><span data-i18n="call_amb">Call ambulance</span></span></a>
+        <a class="call" href="tel:101"><span class="call-n">101</span><span><span data-i18n="call_fire">Call fire engine</span></span></a>
+        <a class="call" href="tel:100"><span class="call-n">100</span><span><span data-i18n="call_police">Call police</span></span></a>
+        <a class="call" href="tel:112"><span class="call-n">112</span><span><span data-i18n="call_emerg">Call emergency</span></span></a>
+      </div>
       <section class="lost-card" aria-labelledby="lostTitle">
         <h2 id="lostTitle"><span data-i18n="lost_title">Lost a child?</span></h2>
         <ol>
@@ -235,12 +244,6 @@ p { margin: 0; }
           <li><span data-i18n="lost_4">If you cannot find them, call 100 for police.</span></li>
         </ol>
       </section>
-      <div class="call-grid">
-        <a class="call" href="tel:108"><span class="call-n">108</span><span><span data-i18n="call_amb">Call ambulance</span></span></a>
-        <a class="call" href="tel:101"><span class="call-n">101</span><span><span data-i18n="call_fire">Call fire engine</span></span></a>
-        <a class="call" href="tel:100"><span class="call-n">100</span><span><span data-i18n="call_police">Call police</span></span></a>
-        <a class="call" href="tel:112"><span class="call-n">112</span><span><span data-i18n="call_emerg">Call emergency</span></span></a>
-      </div>
       <div class="need-grid" id="needGrid"></div>
     </div>
   </section>
@@ -290,7 +293,7 @@ p { margin: 0; }
       </div>
       <div class="help-card">
         <h2 data-i18n="priv_title">Privacy</h2>
-        <p data-i18n="priv_text">Your location stays on this phone unless you tap a route or directions button. The walking route is worked out by Stadia Maps. Directions open Google Maps. The map is drawn by Stadia Maps on this site and on the Vercel address. Your plan is saved only in this browser.</p>
+        <p data-i18n="priv_text">Your location stays on this phone. It is only sent when you tap a route or directions button: a walking route is worked out by our map service, and directions open Google Maps. Your plan is saved only in this browser.</p>
       </div>
     </div>
   </section>
@@ -309,6 +312,7 @@ p { margin: 0; }
   </nav>
 </div>
 <p class="status-line" id="status" role="status"></p>
+    <p class="toast" id="toast" aria-hidden="true"></p>
 
 <script src="maplibre-gl.js"></script>
 <script>
@@ -644,7 +648,12 @@ function haversine(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 function fmtDist(m) { return m < 1000 ? Math.round(m / 10) * 10 + " m" : (m / 1000).toFixed(1) + " km"; }
-function announce(msg) { document.getElementById("status").textContent = msg; }
+let toastTimer = null;
+function announce(msg) {
+  document.getElementById("status").textContent = msg;
+  const tt = document.getElementById("toast"); tt.textContent = msg; tt.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => tt.classList.remove("show"), 4000);
+}
 
 /* ---------- Sheet ---------- */
 const sheet = document.getElementById("sheet");
@@ -678,7 +687,7 @@ let lang = "ta", theme = "light"; // Tamil and light are the defaults
 try { lang = localStorage.getItem("mahamaham-lang") === "en" ? "en" : "ta"; theme = localStorage.getItem("mahamaham-theme") === "dark" ? "dark" : "light"; } catch (e) {}
 document.documentElement.dataset.theme = theme;
 function styleName() { return theme === "light" ? "alidade_smooth" : "alidade_smooth_dark"; }
-const TXT = {"tab_needs": ["Needs", "தேவைகள்"], "tab_map": ["Map", "வரைபடம்"], "tab_places": ["Places", "இடங்கள்"], "tab_plan": ["My plan", "என் திட்டம்"], "tab_help": ["Help", "உதவி"], "needs_title": ["What do you need?", "உங்களுக்கு என்ன வேண்டும்?"], "needs_lead": ["Tap a picture to find it. Tap a gold button to call for help now.", "படத்தைத் தட்டவும். உடனடி உதவிக்கு தங்க நிற பொத்தானைத் தட்டவும்."], "lost_title": ["Lost a child?", "குழந்தை தொலைந்துவிட்டதா?"], "lost_1": ["Stay where you are, if it is safe.", "பாதுகாப்பாக இருந்தால், இருந்த இடத்திலேயே இருங்கள்."], "lost_2": ["Ask the nearest police officer or volunteer for help. Tell them your child's name and what they are wearing.", "அருகிலுள்ள போலீஸ் அதிகாரி அல்லது தொண்டரிடம் உதவி கேளுங்கள். குழந்தையின் பெயரையும் அவர்கள் அணிந்திருக்கும் உடையையும் சொல்லுங்கள்."], "lost_3": ["Go to your meeting point. Check My plan for it.", "சந்திப்பு இடத்திற்குச் செல்லுங்கள். என் திட்டத்தில் பார்க்கவும்."], "lost_4": ["If you cannot find them, call 100 for police.", "கண்டுபிடிக்க முடியாவிட்டால், போலீசுக்கு 100 அழைக்கவும்."], "call_amb": ["Call ambulance", "ஆம்புலன்ஸ் அழைக்க"], "call_fire": ["Call fire engine", "தீயணைப்பு வண்டி அழைக்க"], "call_police": ["Call police", "போலீஸ் அழைக்க"], "call_emerg": ["Call emergency", "அவசர உதவி அழைக்க"], "places_title": ["All places", "எல்லா இடங்களும்"], "places_lead": ["Tap a place to see it on the map.", "வரைபடத்தில் பார்க்க ஓர் இடத்தைத் தட்டவும்."], "show_all": ["Show all places", "எல்லா இடங்களையும் காட்டு"], "meet_title": ["Where we meet if we get separated", "பிரிந்தால் சந்திக்கும் இடம்"], "stops_title": ["Our stops, in order", "எங்கள் இடங்கள், வரிசையாக"], "add_title": ["Add a stop on the way", "வழியில் ஒரு இடம் சேர்"], "bring_title": ["To bring", "எடுத்துச் செல்ல"], "share_title": ["Share with family", "குடும்பத்துடன் பகிர்"], "share_btn": ["Share or copy the plan", "திட்டத்தைப் பகிர் அல்லது நகலெடு"], "here_btn": ["Tell family where I am", "நான் எங்கே இருக்கிறேன் என்று குடும்பத்திற்குச் சொல்"], "help_lead": ["Need help now? Tap a button to call. Ask the nearest volunteer or police officer for help.", "உடனடி உதவி தேவையா? அழைக்க ஒரு பொத்தானைத் தட்டவும். அருகிலுள்ள தொண்டரிடமோ போலீஸிடமோ உதவி கேளுங்கள்."], "help_cannot": ["If you cannot call, show this screen to a volunteer or police officer.", "அழைக்க முடியாவிட்டால், இந்தத் திரையை தொண்டரிடமோ போலீஸிடமோ காட்டுங்கள்."], "need_help": ["Need help?", "உதவி வேண்டுமா?"], "search_ph": ["Find a temple, station or stay", "கோயில், நிலையம் அல்லது தங்குமிடத்தைத் தேடுங்கள்"], "chip_temple": ["Temples", "கோயில்கள்"], "chip_transport": ["Transport", "போக்குவரத்து"], "chip_stay": ["Stays", "தங்குமிடம்"], "chip_facility": ["Facilities", "வசதிகள்"], "chip_help": ["Help", "உதவி"], "walk": ["Walking directions (opens Google Maps)", "நடந்து செல்லும் வழி (Google Maps-இல் திறக்கும்)"], "walk_here": ["Walk from here (opens Google Maps)", "இங்கிருந்து நடக்க (Google Maps-இல் திறக்கும்)"], "route_btn": ["Show walking route on map", "வரைபடத்தில் நடைப் பாதையைக் காட்டு"], "save": ["Save to plan", "திட்டத்தில் சேர்"], "more": ["More about this place", "இந்த இடம் பற்றி மேலும்"], "good": ["Good to know", "தெரிந்து கொள்ள வேண்டியவை"], "theme_dark": ["Dark screen", "இருண்ட திரை"], "theme_light": ["Light screen", "வெளிச்சத் திரை"], "call_now": ["Call {n} now", "{n} அழைக்க"], "turn_loc": ["Turn on location to see how far it is", "இருப்பிடத்தை இயக்கினால் எவ்வளவு தூரம் என்று தெரியும்"], "away": ["away", "தொலைவில்"], "n_water": ["Water", "தண்ணீர்"], "n_toilet": ["Toilet", "கழிப்பறை"], "n_food": ["Food", "உணவு"], "n_rest": ["Rest", "ஓய்வு"], "n_bin": ["Bin", "குப்பைத் தொட்டி"], "n_things": ["Keep my things", "என் பொருட்களை வைக்க"], "n_police": ["Police", "போலீஸ்"], "n_firstaid": ["First aid", "முதலுதவி"], "n_hospital": ["Hospital", "மருத்துவமனை"], "n_amb": ["Ambulance", "ஆம்புலன்ஸ்"], "n_fire": ["Fire engine", "தீயணைப்பு வண்டி"], "route_info": ["Walking route: about {m} min, {d}. The route goes to the approximate map position.", "நடை வழி: சுமார் {m} நிமிடம், {d}. இந்த வழி தோராயமான வரைபட இடத்திற்குச் செல்கிறது."], "sample_note": ["SAMPLE: a made-up spot for demonstration only. It is not a real place.", "மாதிரி: செயல்விளக்கத்திற்காக மட்டும் உருவாக்கப்பட்ட இடம். இது உண்மையான இடம் அல்ல."], "checked_site": ["Position checked on site.", "இடம் நேரில் சரிபார்க்கப்பட்டது."], "not_marked": ["This place is not marked on the map yet. Ask a volunteer or police officer where it is.", "இந்த இடம் இன்னும் வரைபடத்தில் குறிக்கப்படவில்லை. தன்னார்வலர் அல்லது போலீஸ் அதிகாரியிடம் கேளுங்கள்."], "spot_guess": ["The map spot is a guess. Ask a volunteer for the right place.", "வரைபடத்தில் உள்ள இடம் தோராயமானது. சரியான இடத்தை தன்னார்வலரிடம் கேளுங்கள்."], "gmap": ["Open in Google Maps", "Google Maps-இல் திறக்க"], "plan_lead": ["Set the meeting point and times, then share the plan with your family.", "சந்திக்கும் இடத்தையும் நேரங்களையும் அமைத்து, குடும்பத்துடன் திட்டத்தைப் பகிருங்கள்."], "not_saved": ["This browser is not keeping your plan, so it will be lost when you close the page.", "இந்த உலாவி உங்கள் திட்டத்தைச் சேமிக்கவில்லை, பக்கத்தை மூடும்போது அது அழிந்துவிடும்."], "stop_one": ["{n} stop.", "{n} இடம்."], "stop_many": ["{n} stops.", "{n} இடங்கள்."], "meet_ph": ["For example: the big tree by the north gate", "எடுத்துக்காட்டு: வடக்கு வாசலில் உள்ள பெரிய மரம்"], "meet_aria": ["Meeting point", "சந்திக்கும் இடம்"], "meet_help": ["Pick a place that is easy to find, such as a shop name, a gate or a tree. Tell everyone before you go.", "எளிதில் கண்டுபிடிக்கக்கூடிய இடத்தைத் தேர்ந்தெடுங்கள், எடுத்துக்காட்டாக ஒரு கடையின் பெயர், ஒரு வாசல் அல்லது ஒரு மரம். செல்வதற்கு முன் எல்லோருக்கும் சொல்லுங்கள்."], "no_stops": ["No stops yet. Open a place in Places and tap Save to plan, or add one below.", "இன்னும் இடங்கள் இல்லை. இடங்கள் பட்டியலில் ஓர் இடத்தைத் திறந்து “திட்டத்தில் சேர்” என்பதைத் தட்டுங்கள், அல்லது கீழே ஒன்றைச் சேருங்கள்."], "time_for": ["Time for {n}", "{n} நேரம்"], "show_on_map": ["Show {n} on the map", "{n} வரைபடத்தில் காட்டு"], "move_up": ["Move {n} up", "{n} மேலே நகர்த்து"], "move_down": ["Move {n} down", "{n} கீழே நகர்த்து"], "remove_btn": ["Remove", "நீக்கு"], "remove_aria": ["Remove {n} from your plan", "{n} திட்டத்திலிருந்து நீக்கு"], "map_btn": ["Map", "வரைபடம்"], "added_pre": ["Added: ", "சேர்க்கப்பட்டது: "], "already_pre": ["Already in your plan: ", "ஏற்கெனவே திட்டத்தில்: "], "add_pre": ["Add to your plan: ", "திட்டத்தில் சேர்: "], "added_plan": ["Added {n} to your plan.", "{n} திட்டத்தில் சேர்க்கப்பட்டது."], "removed_plan": ["Removed {n} from your plan.", "{n} திட்டத்திலிருந்து நீக்கப்பட்டது."], "finding_loc": ["Finding your location…", "உங்கள் இருப்பிடத்தைக் கண்டறிகிறது…"], "share_note": ["This plan is saved on this phone only. Share it so everyone has a copy.", "இந்தத் திட்டம் இந்தத் தொலைபேசியில் மட்டுமே சேமிக்கப்படுகிறது. எல்லோருக்கும் ஒரு நகல் கிடைக்க அதைப் பகிருங்கள்."], "plan_text_aria": ["Your plan as text", "உங்கள் திட்டம், உரையாக"], "qs_title": ["Quick searches", "விரைவுத் தேடல்கள்"], "qs_lead": ["Each opens a Google Maps search near the tank.", "ஒவ்வொன்றும் குளத்திற்கு அருகில் Google Maps தேடலைத் திறக்கும்."], "help_med": ["Medical", "மருத்துவம்"], "help_atm": ["ATMs", "ஏடிஎம்"], "fest_title": ["Festival date", "திருவிழா தேதி"], "fest_text": ["The next Mahamaham is expected in 2028. The exact date is not confirmed. Check with the Tamil Nadu HR&CE department or the temple offices before you travel.", "அடுத்த மகாமகம் 2028 ஆம் ஆண்டில் நடைபெறும் என எதிர்பார்க்கப்படுகிறது. சரியான தேதி இன்னும் உறுதி செய்யப்படவில்லை. பயணம் செய்வதற்கு முன் தமிழ்நாடு இந்து சமய அறநிலையத்துறை அல்லது கோயில் அலுவலகங்களிடம் சரிபாருங்கள்."], "priv_title": ["Privacy", "தனியுரிமை"], "priv_text": ["Your location stays on this phone unless you tap a route or directions button. The walking route is worked out by Stadia Maps. Directions open Google Maps. The map is drawn by Stadia Maps on this site and on the Vercel address. Your plan is saved only in this browser.", "உங்கள் இருப்பிடம் வழி அல்லது திசைகள் பொத்தானை நீங்கள் தட்டும் வரை இந்தத் தொலைபேசியிலேயே இருக்கும். நடை வழியை Stadia Maps கணக்கிடுகிறது. திசைகள் Google Maps-இல் திறக்கும். இந்தத் தளத்திலும் Vercel முகவரியிலும் வரைபடத்தை Stadia Maps வரைகிறது. உங்கள் திட்டம் இந்த உலாவியில் மட்டுமே சேமிக்கப்படும்."], "sheet_toggle": ["Show or hide details", "விவரங்களைக் காட்டு அல்லது மறை"], "locate_aria": ["Show where I am on the map", "நான் இருக்கும் இடத்தை வரைபடத்தில் காட்டு"], "locate_title": ["Shows where you are on the map. Your location stays on this phone.", "நீங்கள் இருக்கும் இடத்தை வரைபடத்தில் காட்டும். உங்கள் இருப்பிடம் இந்தத் தொலைபேசியிலேயே இருக்கும்."]};
+const TXT = {"tab_needs": ["Needs", "தேவைகள்"], "tab_map": ["Map", "வரைபடம்"], "tab_places": ["Places", "இடங்கள்"], "tab_plan": ["My plan", "திட்டம்"], "tab_help": ["Help", "உதவி"], "needs_title": ["What do you need?", "உங்களுக்கு என்ன வேண்டும்?"], "needs_lead": ["Tap a picture to find it. Tap a big button to call for help now.", "படத்தைத் தட்டவும். உடனடி உதவிக்கு தங்க நிற பொத்தானைத் தட்டவும்."], "lost_title": ["Lost a child?", "குழந்தை தொலைந்துவிட்டதா?"], "lost_1": ["Stay where you are, if it is safe.", "பாதுகாப்பாக இருந்தால், இருந்த இடத்திலேயே இருங்கள்."], "lost_2": ["Ask the nearest police officer or volunteer for help. Tell them your child's name and what they are wearing.", "அருகிலுள்ள போலீஸ் அதிகாரி அல்லது தொண்டரிடம் உதவி கேளுங்கள். குழந்தையின் பெயரையும் அவர்கள் அணிந்திருக்கும் உடையையும் சொல்லுங்கள்."], "lost_3": ["Go to your meeting point. Check My plan for it.", "சந்திப்பு இடத்திற்குச் செல்லுங்கள். என் திட்டத்தில் பார்க்கவும்."], "lost_4": ["If you cannot find them, call 100 for police.", "கண்டுபிடிக்க முடியாவிட்டால், போலீசுக்கு 100 அழைக்கவும்."], "call_amb": ["Call ambulance", "ஆம்புலன்ஸ் அழைக்க"], "call_fire": ["Call fire engine", "தீயணைப்பு வண்டி அழைக்க"], "call_police": ["Call police", "போலீஸ் அழைக்க"], "call_emerg": ["Call emergency", "அவசர உதவி அழைக்க"], "places_title": ["All places", "எல்லா இடங்களும்"], "places_lead": ["Tap a place to see it on the map.", "வரைபடத்தில் பார்க்க ஓர் இடத்தைத் தட்டவும்."], "show_all": ["Show all places", "எல்லா இடங்களையும் காட்டு"], "meet_title": ["Where we meet if we get separated", "பிரிந்தால் சந்திக்கும் இடம்"], "stops_title": ["Our stops, in order", "எங்கள் இடங்கள், வரிசையாக"], "add_title": ["Add a stop on the way", "வழியில் ஒரு இடம் சேர்"], "bring_title": ["To bring", "எடுத்துச் செல்ல"], "share_title": ["Share with family", "குடும்பத்துடன் பகிர்"], "share_btn": ["Share or copy the plan", "திட்டத்தைப் பகிர் அல்லது நகலெடு"], "here_btn": ["Tell family where I am", "நான் எங்கே இருக்கிறேன் என்று குடும்பத்திற்குச் சொல்"], "help_lead": ["Need help now? Tap a button to call. Ask the nearest volunteer or police officer for help.", "உடனடி உதவி தேவையா? அழைக்க ஒரு பொத்தானைத் தட்டவும். அருகிலுள்ள தொண்டரிடமோ போலீஸிடமோ உதவி கேளுங்கள்."], "help_cannot": ["If you cannot call, show this screen to a volunteer or police officer.", "அழைக்க முடியாவிட்டால், இந்தத் திரையை தொண்டரிடமோ போலீஸிடமோ காட்டுங்கள்."], "need_help": ["Need help?", "உதவி வேண்டுமா?"], "search_ph": ["Find a temple, station or stay", "கோயில், நிலையம் அல்லது தங்குமிடத்தைத் தேடுங்கள்"], "chip_temple": ["Temples", "கோயில்கள்"], "chip_transport": ["Transport", "போக்குவரத்து"], "chip_stay": ["Stays", "தங்குமிடம்"], "chip_facility": ["Facilities", "வசதிகள்"], "chip_help": ["Help", "உதவி"], "walk": ["Walking directions (opens Google Maps)", "நடந்து செல்லும் வழி (Google Maps-இல் திறக்கும்)"], "walk_here": ["Walk from here (opens Google Maps)", "இங்கிருந்து நடக்க (Google Maps-இல் திறக்கும்)"], "route_btn": ["Show walking route on map", "வரைபடத்தில் நடைப் பாதையைக் காட்டு"], "save": ["Save to plan", "திட்டத்தில் சேர்"], "more": ["More about this place", "இந்த இடம் பற்றி மேலும்"], "good": ["Good to know", "தெரிந்து கொள்ள வேண்டியவை"], "theme_dark": ["Dark screen", "இருண்ட திரை"], "theme_light": ["Light screen", "வெளிச்சத் திரை"], "call_now": ["Call {n} now", "{n} அழைக்க"], "turn_loc": ["Turn on location to see how far it is", "இருப்பிடத்தை இயக்கினால் எவ்வளவு தூரம் என்று தெரியும்"], "away": ["away", "தொலைவில்"], "n_water": ["Water", "தண்ணீர்"], "n_toilet": ["Toilet", "கழிப்பறை"], "n_food": ["Food", "உணவு"], "n_rest": ["Rest", "ஓய்வு"], "n_bin": ["Bin", "குப்பைத் தொட்டி"], "n_things": ["Keep my things", "என் பொருட்களை வைக்க"], "n_police": ["Police", "போலீஸ்"], "n_firstaid": ["First aid", "முதலுதவி"], "n_hospital": ["Hospital", "மருத்துவமனை"], "n_amb": ["Ambulance", "ஆம்புலன்ஸ்"], "n_fire": ["Fire engine", "தீயணைப்பு வண்டி"], "route_info": ["Walking route: about {m} min, {d}. The route goes to the approximate map position.", "நடை வழி: சுமார் {m} நிமிடம், {d}. இந்த வழி தோராயமான வரைபட இடத்திற்குச் செல்கிறது."], "sample_note": ["SAMPLE: a made-up spot for demonstration only. It is not a real place.", "மாதிரி: செயல்விளக்கத்திற்காக மட்டும் உருவாக்கப்பட்ட இடம். இது உண்மையான இடம் அல்ல."], "checked_site": ["Position checked on site.", "இடம் நேரில் சரிபார்க்கப்பட்டது."], "not_marked": ["This place is not marked on the map yet. Ask a volunteer or police officer where it is.", "இந்த இடம் இன்னும் வரைபடத்தில் குறிக்கப்படவில்லை. தன்னார்வலர் அல்லது போலீஸ் அதிகாரியிடம் கேளுங்கள்."], "spot_guess": ["The map spot is a guess. Ask a volunteer for the right place.", "வரைபடத்தில் உள்ள இடம் தோராயமானது. சரியான இடத்தை தன்னார்வலரிடம் கேளுங்கள்."], "gmap": ["Open in Google Maps", "Google Maps-இல் திறக்க"], "loc_denied": ["Location is blocked. Allow it in your browser settings to see where you are.", "இருப்பிடம் தடுக்கப்பட்டுள்ளது. நீங்கள் எங்கே இருக்கிறீர்கள் என்று பார்க்க உலாவி அமைப்புகளில் அனுமதியுங்கள்."], "plan_lead": ["Set the meeting point and times, then share the plan with your family.", "சந்திக்கும் இடத்தையும் நேரங்களையும் அமைத்து, குடும்பத்துடன் திட்டத்தைப் பகிருங்கள்."], "not_saved": ["This browser is not keeping your plan, so it will be lost when you close the page.", "இந்த உலாவி உங்கள் திட்டத்தைச் சேமிக்கவில்லை, பக்கத்தை மூடும்போது அது அழிந்துவிடும்."], "stop_one": ["{n} stop.", "{n} இடம்."], "stop_many": ["{n} stops.", "{n} இடங்கள்."], "meet_ph": ["For example: the big tree by the north gate", "எடுத்துக்காட்டு: வடக்கு வாசலில் உள்ள பெரிய மரம்"], "meet_aria": ["Meeting point", "சந்திக்கும் இடம்"], "meet_help": ["Pick a place that is easy to find, such as a shop name, a gate or a tree. Tell everyone before you go.", "எளிதில் கண்டுபிடிக்கக்கூடிய இடத்தைத் தேர்ந்தெடுங்கள், எடுத்துக்காட்டாக ஒரு கடையின் பெயர், ஒரு வாசல் அல்லது ஒரு மரம். செல்வதற்கு முன் எல்லோருக்கும் சொல்லுங்கள்."], "no_stops": ["No stops yet. Open a place in Places and tap Save to plan, or add one below.", "இன்னும் இடங்கள் இல்லை. இடங்கள் பட்டியலில் ஓர் இடத்தைத் திறந்து “திட்டத்தில் சேர்” என்பதைத் தட்டுங்கள், அல்லது கீழே ஒன்றைச் சேருங்கள்."], "time_for": ["Time for {n}", "{n} நேரம்"], "show_on_map": ["Show {n} on the map", "{n} வரைபடத்தில் காட்டு"], "move_up": ["Move {n} up", "{n} மேலே நகர்த்து"], "move_down": ["Move {n} down", "{n} கீழே நகர்த்து"], "remove_btn": ["Remove", "நீக்கு"], "remove_aria": ["Remove {n} from your plan", "{n} திட்டத்திலிருந்து நீக்கு"], "map_btn": ["Map", "வரைபடம்"], "added_pre": ["Added: ", "சேர்க்கப்பட்டது: "], "already_pre": ["Already in your plan: ", "ஏற்கெனவே திட்டத்தில்: "], "add_pre": ["Add to your plan: ", "திட்டத்தில் சேர்: "], "added_plan": ["Added {n} to your plan.", "{n} திட்டத்தில் சேர்க்கப்பட்டது."], "removed_plan": ["Removed {n} from your plan.", "{n} திட்டத்திலிருந்து நீக்கப்பட்டது."], "finding_loc": ["Finding your location…", "உங்கள் இருப்பிடத்தைக் கண்டறிகிறது…"], "share_note": ["This plan is saved on this phone only. Share it so everyone has a copy.", "இந்தத் திட்டம் இந்தத் தொலைபேசியில் மட்டுமே சேமிக்கப்படுகிறது. எல்லோருக்கும் ஒரு நகல் கிடைக்க அதைப் பகிருங்கள்."], "plan_text_aria": ["Your plan as text", "உங்கள் திட்டம், உரையாக"], "qs_title": ["Quick searches", "விரைவுத் தேடல்கள்"], "qs_lead": ["Each opens a Google Maps search near the tank.", "ஒவ்வொன்றும் குளத்திற்கு அருகில் Google Maps தேடலைத் திறக்கும்."], "help_med": ["Medical", "மருத்துவம்"], "help_atm": ["ATMs", "ஏடிஎம்"], "fest_title": ["Festival date", "திருவிழா தேதி"], "fest_text": ["The next Mahamaham is expected in 2028. The exact date is not confirmed. Check with the Tamil Nadu HR&CE department or the temple offices before you travel.", "அடுத்த மகாமகம் 2028 ஆம் ஆண்டில் நடைபெறும் என எதிர்பார்க்கப்படுகிறது. சரியான தேதி இன்னும் உறுதி செய்யப்படவில்லை. பயணம் செய்வதற்கு முன் தமிழ்நாடு இந்து சமய அறநிலையத்துறை அல்லது கோயில் அலுவலகங்களிடம் சரிபாருங்கள்."], "priv_title": ["Privacy", "தனியுரிமை"], "priv_text": ["Your location stays on this phone. It is only sent when you tap a route or directions button: a walking route is worked out by our map service, and directions open Google Maps. Your plan is saved only in this browser.", "உங்கள் இருப்பிடம் இந்தத் தொலைபேசியிலேயே இருக்கும். நீங்கள் வழி அல்லது திசைகள் பொத்தானைத் தட்டும்போது மட்டுமே அது அனுப்பப்படும்: நடை வழியை வரைபடச் சேவை கணக்கிடுகிறது, திசைகள் Google Maps-இல் திறக்கும். உங்கள் திட்டம் இந்த உலாவியில் மட்டுமே சேமிக்கப்படும்."], "sheet_toggle": ["Show or hide details", "விவரங்களைக் காட்டு அல்லது மறை"], "locate_aria": ["Show where I am on the map", "நான் இருக்கும் இடத்தை வரைபடத்தில் காட்டு"], "locate_title": ["Shows where you are on the map. Your location stays on this phone unless you tap a route or directions button.", "நீங்கள் இருக்கும் இடத்தை வரைபடத்தில் காட்டும். நீங்கள் வழி அல்லது திசைகள் பொத்தானைத் தட்டும் வரை உங்கள் இருப்பிடம் இந்தத் தொலைபேசியிலேயே இருக்கும்."]};
 function t(key) { const row = TXT[key]; if (!row) return key; return lang === "ta" ? row[1] : row[0]; }
 let map = null;
 const markers = {};
@@ -744,7 +753,7 @@ function showYou(pos) {
 function locate() {
   if (!navigator.geolocation) { announce("Location is not available on this device."); return; }
   navigator.geolocation.getCurrentPosition(showYou, err => {
-    if (err && err.code === 1) announce("Location is blocked. Allow it in your browser settings to see where you are.");
+    if (err && err.code === 1) announce(t("loc_denied"));
     else if (err && err.code === 3) announce("Finding your location took too long. Try again outside or near a window.");
     else announce("Your location is not available right now. You can still use the map and directions.");
   }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
