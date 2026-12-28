@@ -174,6 +174,12 @@ p { margin: 0; }
 .check-row input { width: 22px; height: 22px; accent-color: var(--brass); }
 .plan-note { color: var(--muted); font-size: 13px; }
 
+/* On a wide screen the app keeps its phone layout: a 430 px column in the middle. */
+@media (min-width: 600px) {
+  html { background: #05090c; }
+  .app { left: 50%; right: auto; width: 430px; max-width: 100vw; transform: translateX(-50%);
+    box-shadow: 0 0 0 1px var(--hair), 0 0 60px rgba(0,0,0,.5); }
+}
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
