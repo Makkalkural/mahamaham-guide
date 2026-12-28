@@ -580,6 +580,57 @@ function locate() {
 }
 locateBtn.addEventListener("click", locate);
 
+/* ---------- Walking route inside the app ---------- */
+// Uses Stadia's pedestrian routing. It only works on the domains allowed for the key (and localhost), so the button is hidden elsewhere.
+const STADIA_KEY = "c7b9749a-c516-49b3-82a9-963a74e85c68";
+const onStadia = ["mahamaham.saasdrifts.com", "localhost", "127.0.0.1"].includes(location.hostname);
+state.route = null;
+function decodePolyline6(str) {
+  let index = 0, lat = 0, lng = 0;
+  const coords = [];
+  while (index < str.length) {
+    let b, shift = 0, result = 0;
+    do { b = str.charCodeAt(index++) - 63; result |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
+    lat += (result & 1) ? ~(result >> 1) : (result >> 1);
+    shift = 0; result = 0;
+    do { b = str.charCodeAt(index++) - 63; result |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20);
+    lng += (result & 1) ? ~(result >> 1) : (result >> 1);
+    coords.push([lng / 1e6, lat / 1e6]);
+  }
+  return coords;
+}
+function clearRoute() {
+  state.route = null;
+  if (map && map.getSource("route")) map.getSource("route").setData({ type: "FeatureCollection", features: [] });
+}
+async function showRoute(p) {
+  if (!map || !state.you || !drawn(p) || !hasPos(p)) return;
+  try {
+    const r = await fetch("https://api.stadiamaps.com/route/v1?api_key=" + STADIA_KEY, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ locations: [{ lat: state.you.lat, lon: state.you.lng }, { lat: p.lat, lon: p.lng }], costing: "pedestrian" })
+    });
+    if (!r.ok) throw new Error("route " + r.status);
+    const data = await r.json();
+    const coords = decodePolyline6(data.trip.legs[0].shape);
+    const fc = { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: coords } }] };
+    if (map.getSource("route")) map.getSource("route").setData(fc);
+    else {
+      map.addSource("route", { type: "geojson", data: fc });
+      map.addLayer({ id: "route-line", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": "#e8b15a", "line-width": 6, "line-opacity": 0.9 } });
+    }
+    const bounds = coords.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0]));
+    map.fitBounds(bounds, { padding: { top: 120, bottom: sheet.offsetHeight + 20, left: 40, right: 40 }, duration: reduceMotion ? 0 : 500 });
+    const mins = Math.max(1, Math.round(data.trip.summary.time / 60));
+    state.route = { id: p.id, text: "Walking route: about " + mins + " min, " + fmtDist(data.trip.summary.length * 1000) + ". The route goes to the approximate map position." };
+    announce("Walking route drawn on the map.");
+    renderSheet();
+  } catch (e) {
+    announce("Could not draw the walking route right now. Try again, or use Walking directions.");
+  }
+}
+
 /* ---------- Selection ---------- */
 // Choosing a place always shows it: its category comes back on and the search is cleared.
 function select(id, openSheet) {
@@ -591,6 +642,7 @@ function select(id, openSheet) {
     document.getElementById("q").value = "";
     syncChips();
   }
+  if (state.route && state.route.id !== id) clearRoute();
   state.selected = id;
   if (openSheet) setSheet(true);
   moveTo(p, 15.5);
@@ -634,6 +686,12 @@ function renderSheet() {
   save.textContent = "Save to plan";
   save.addEventListener("click", () => togglePlan(p.id));
   acts.append(dir, save);
+  if (onStadia && state.you && drawn(p) && hasPos(p)) {
+    const route = document.createElement("button");
+    route.type = "button"; route.className = "btn"; route.textContent = "Show walking route on map";
+    route.addEventListener("click", () => showRoute(p));
+    acts.appendChild(route);
+  }
   if (p.call) {
     const call = document.createElement("a");
     call.className = "btn primary"; call.href = "tel:" + p.call;
@@ -645,6 +703,10 @@ function renderSheet() {
     : !hasPos(p) ? "This place is not marked on the map yet. Ask a volunteer or police officer where it is."
     : "Approximate map position. Not yet checked on site.";
   sheetBody.append(kind, h, peek, sum, h3, ul, acts, approx);
+  if (state.route && state.route.id === p.id) {
+    const info = document.createElement("p"); info.className = "approx"; info.textContent = state.route.text;
+    sheetBody.appendChild(info);
+  }
 }
 
 /* ---------- Filters and search ---------- */
