@@ -259,7 +259,7 @@ p { margin: 0; }
       </div>
       <div class="help-card">
         <h2>Privacy</h2>
-        <p>Your location is used only to show you on the map and to measure distances. It is not stored or sent anywhere. Map tiles come from OpenStreetMap, which can see the area you are viewing.</p>
+        <p>Your location is used to show you on the map and measure distances. It is not stored or sent anywhere, except when you tap "Walk from here", which shares your location with Google Maps to plan the route. Map tiles come from OpenStreetMap, which can see the area you are viewing.</p>
       </div>
     </div>
   </section>
@@ -621,9 +621,11 @@ function renderSheet() {
   const acts = document.createElement("div"); acts.className = "big-actions";
   const dir = document.createElement("a");
   dir.className = "btn primary";
-  dir.href = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(p.q) + "&travelmode=walking";
+  // With the visitor's location known, the route starts from where they are. The location is only sent to Google Maps when they tap this.
+  const origin = state.you ? "&origin=" + state.you.lat.toFixed(6) + "," + state.you.lng.toFixed(6) : "";
+  dir.href = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(p.q) + "&travelmode=walking" + origin;
   dir.target = "_blank"; dir.rel = "noopener";
-  dir.textContent = "Walking directions (opens Google Maps)";
+  dir.textContent = state.you ? "Walk from here (opens Google Maps)" : "Walking directions (opens Google Maps)";
   const save = document.createElement("button");
   save.type = "button"; save.className = "btn"; save.setAttribute("aria-pressed", inPlan ? "true" : "false");
   save.textContent = "Save to plan";
