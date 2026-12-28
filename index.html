@@ -120,6 +120,8 @@ p { margin: 0; }
 }
 .btn.primary { background: var(--brass); border-color: var(--brass); color: var(--on-brass); grid-column: 1 / -1; }
 .btn[aria-pressed="true"] { border-color: var(--brass); color: var(--brass); }
+.details { margin-top: 12px; }
+.details summary { min-height: 44px; display: flex; align-items: center; font-weight: 650; cursor: pointer; color: var(--brass); }
 .empty-sheet { text-align: center; color: var(--muted); padding: 12px 0 6px; }
 
 /* Pages */
@@ -207,13 +209,6 @@ p { margin: 0; }
     <div class="page">
       <h1 id="needsTitle" tabindex="-1">What do you need?</h1>
       <p class="lead">Tap a picture to find it. Tap a gold button to call for help now.</p>
-      <div class="call-grid">
-        <a class="call" href="tel:108"><span class="call-n">108</span><span>Call ambulance</span></a>
-        <a class="call" href="tel:101"><span class="call-n">101</span><span>Call fire engine</span></a>
-        <a class="call" href="tel:100"><span class="call-n">100</span><span>Call police</span></a>
-        <a class="call" href="tel:112"><span class="call-n">112</span><span>Call emergency</span></a>
-      </div>
-      <div class="need-grid" id="needGrid"></div>
       <section class="lost-card" aria-labelledby="lostTitle">
         <h2 id="lostTitle">Lost a child?</h2>
         <ol>
@@ -223,6 +218,13 @@ p { margin: 0; }
           <li>If you cannot find them, call 100 for police.</li>
         </ol>
       </section>
+      <div class="call-grid">
+        <a class="call" href="tel:108"><span class="call-n">108</span><span>Call ambulance</span></a>
+        <a class="call" href="tel:101"><span class="call-n">101</span><span>Call fire engine</span></a>
+        <a class="call" href="tel:100"><span class="call-n">100</span><span>Call police</span></a>
+        <a class="call" href="tel:112"><span class="call-n">112</span><span>Call emergency</span></a>
+      </div>
+      <div class="need-grid" id="needGrid"></div>
     </div>
   </section>
 
@@ -722,7 +724,7 @@ function renderSheet() {
   kind.textContent = CATS[p.cat].label + " · " + p.kind;
   const h = document.createElement("h2"); h.textContent = p.name; h.tabIndex = -1;
   const peek = document.createElement("p"); peek.className = "peek";
-  peek.textContent = state.you && hasPos(p) ? fmtDist(haversine(state.you, p)) + " away in a straight line" : "Tap here to see more";
+  peek.textContent = state.you && hasPos(p) ? fmtDist(haversine(state.you, p)) + " away" : "";
   const sum = document.createElement("p"); sum.className = "sum"; sum.textContent = p.summary;
   const h3 = document.createElement("h3"); h3.textContent = "Good to know";
   const ul = document.createElement("ul");
@@ -757,7 +759,10 @@ function renderSheet() {
     : p.confirmed ? "Position checked on site."
     : !hasPos(p) ? "This place is not marked on the map yet. Ask a volunteer or police officer where it is."
     : "The map spot is a guess. Ask a volunteer for the right place.";
-  sheetBody.append(kind, h, peek, sum, h3, ul, acts, approx);
+  const details = document.createElement("details"); details.className = "details";
+  const detailsTitle = document.createElement("summary"); detailsTitle.textContent = "More about this place";
+  details.append(detailsTitle, sum, h3, ul, approx);
+  sheetBody.append(kind, h, peek, acts, details);
   if (state.route && state.route.id === p.id) {
     const info = document.createElement("p"); info.className = "approx"; info.textContent = state.route.text;
     sheetBody.appendChild(info);
@@ -869,7 +874,6 @@ function renderPlan() {
   const meetNote = document.createElement("p"); meetNote.className = "plan-note";
   meetNote.textContent = "Pick a place that is easy to find, such as a shop name, a gate or a tree. Tell everyone before you go.";
   meetSec.append(meet, meetNote);
-  list.appendChild(meetSec);
 
   // Stops in order, with a time for each
   const stopsSec = planSection("Our stops, in order");
@@ -910,6 +914,7 @@ function renderPlan() {
     stopsSec.appendChild(stop);
   });
   list.appendChild(stopsSec);
+  list.appendChild(meetSec);
 
   // Quick add: facilities on the way
   const addSec = planSection("Add a stop on the way");
