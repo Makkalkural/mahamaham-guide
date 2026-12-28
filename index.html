@@ -79,6 +79,13 @@ p { margin: 0; }
   display: grid; place-items: center; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.35);
 }
 .fab.hidden-open { display: none; }
+.sos {
+  position: absolute; z-index: 5; left: max(12px, env(safe-area-inset-left, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 150px); min-height: 52px; padding: 0 18px;
+  border-radius: 999px; border: 0; background: #c0392b; color: #fff; font-weight: 700; font-size: 16px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.35); cursor: pointer;
+}
+.sos.hidden-open { display: none; }
 .fab svg { width: 24px; height: 24px; }
 .notice-map {
   position: absolute; z-index: 4; left: 12px; right: 12px; top: 128px; padding: 10px 12px; border-radius: 12px;
@@ -136,6 +143,10 @@ p { margin: 0; }
 .help-card p { color: var(--muted); font-size: 14px; }
 .help-card a { display: flex; min-height: 44px; align-items: center; color: var(--brass); font-weight: 650; text-decoration: none; }
 .num { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+.call-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.call { display: grid; gap: 4px; justify-items: center; align-content: center; min-height: 96px; padding: 12px; border-radius: 16px; background: var(--brass); color: var(--on-brass); text-decoration: none; font-weight: 700; font-size: 17px; text-align: center; }
+.call-n { font-size: 30px; font-variant-numeric: tabular-nums; }
+.muted-note { color: var(--muted); font-size: 14px; }
 .status-line { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -155,6 +166,7 @@ p { margin: 0; }
       <div class="chips" id="chips" role="group" aria-label="Show categories"></div>
     </div>
     <div class="notice-map" id="mapNotice" hidden></div>
+    <button class="sos" id="sosBtn" type="button">Need help?</button>
     <button class="fab" id="locate" type="button" aria-label="Show where I am on the map" title="Shows where you are on the map. Your location stays on this phone.">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
     </button>
@@ -190,17 +202,14 @@ p { margin: 0; }
   <section class="view" id="view-help" aria-labelledby="helpTitle" hidden>
     <div class="page">
       <h1 id="helpTitle" tabindex="-1">Help</h1>
-      <p class="lead">Save these numbers before you arrive. Ask volunteers or police for local help when you get there.</p>
-      <div class="help-card">
-        <h2>Emergency</h2>
-        <div class="num">112</div>
-        <p>National emergency number</p>
+      <p class="lead">Need help now? Tap a button to call. Stay where you are if you can, and ask the nearest volunteer or police officer.</p>
+      <div class="call-grid">
+        <a class="call" href="tel:108"><span class="call-n">108</span><span>Ambulance</span></a>
+        <a class="call" href="tel:101"><span class="call-n">101</span><span>Fire engine</span></a>
+        <a class="call" href="tel:100"><span class="call-n">100</span><span>Police</span></a>
+        <a class="call" href="tel:112"><span class="call-n">112</span><span>Emergency</span></a>
       </div>
-      <div class="help-card">
-        <h2>Ambulance (108)</h2>
-        <div class="num">108</div>
-        <p>Ambulance service</p>
-      </div>
+      <p class="muted-note">If you cannot call, show this screen to a volunteer or police officer.</p>
       <div class="help-card">
         <h2>Quick searches</h2>
         <p>Each opens a Google Maps search near the tank.</p>
@@ -239,9 +248,10 @@ const CATS = {
   temple:    { label: "Temples",   glyph: "T" },
   transport: { label: "Transport", glyph: "R" },
   stay:      { label: "Stays",     glyph: "S" },
+  facility:  { label: "Facilities", glyph: "F" },
   help:      { label: "Help",      glyph: "H" }
 };
-const COLORS = { temple: "#e8937b", transport: "#86b8e6", stay: "#86d4a4", help: "#c2aaf0" };
+const COLORS = { temple: "#e8937b", transport: "#86b8e6", stay: "#86d4a4", facility: "#f2c76b", help: "#c2aaf0" };
 
 const PLACES = [
   { id: "tank", cat: "temple", name: "Mahamaham Tank", lat: 10.9617, lng: 79.3881, confirmed: false,
@@ -315,7 +325,59 @@ const PLACES = [
     kind: "Information",
     summary: "Help desks around the tank and the bus stand. Their locations change with each festival, so they are not drawn on the map.",
     tips: ["Ask volunteers or police where the nearest help desk is when you arrive."],
-    q: "Tourist information Kumbakonam" }
+    q: "Tourist information Kumbakonam" },
+
+  /* Event services. These have no map position yet: volunteers and staff will mark where they are on the day. */
+  { id: "f-toilets", cat: "facility", name: "Toilets", offmap: true, confirmed: false,
+    kind: "Toilets for visitors",
+    summary: "Public toilets are set up for the festival. Their places are not marked yet.",
+    tips: ["Ask a volunteer where the nearest toilet is.", "Carry some small change and tissues."],
+    q: "Public toilet Mahamaham Kumbakonam" },
+  { id: "f-water", cat: "facility", name: "Drinking water", offmap: true, confirmed: false,
+    kind: "Water points",
+    summary: "Drinking water points are set up along the main routes. Their places are not marked yet.",
+    tips: ["Carry your own bottle and fill it up.", "Ask a volunteer where the nearest water point is."],
+    q: "Drinking water Mahamaham Kumbakonam" },
+  { id: "f-food", cat: "facility", name: "Free food counters", offmap: true, confirmed: false,
+    kind: "Free food",
+    summary: "Free food counters are set up during the festival. Their places and times are not marked yet.",
+    tips: ["Ask a volunteer where the food counter is and when it opens.", "Eat before the big crowds come."],
+    q: "Free food Mahamaham Kumbakonam" },
+  { id: "f-rest", cat: "facility", name: "Rest place", offmap: true, confirmed: false,
+    kind: "Shade and seating",
+    summary: "Rest places with shade and seats are set up for families. Their places are not marked yet.",
+    tips: ["Sit down and rest if you feel tired or hot.", "Ask a volunteer where the nearest rest place is."],
+    q: "Rest place Mahamaham Kumbakonam" },
+  { id: "f-dustbin", cat: "facility", name: "Dustbins", offmap: true, confirmed: false,
+    kind: "Put your rubbish here",
+    summary: "Dustbins are placed along the main routes. Their places are not marked yet.",
+    tips: ["Put rubbish in a dustbin, not on the road.", "Keep a small bag for your rubbish."],
+    q: "Dustbin Mahamaham Kumbakonam" },
+  { id: "f-belongings", cat: "facility", name: "Keep your things", offmap: true, confirmed: false,
+    kind: "Safe place for bags and shoes",
+    summary: "Places to keep bags, shoes and other things safely are set up for the festival. Their places are not marked yet.",
+    tips: ["Keep the ticket you are given safe.", "Do not leave valuables with strangers."],
+    q: "Cloak room luggage Mahamaham Kumbakonam" },
+  { id: "f-police", cat: "help", name: "Police booth", offmap: true, confirmed: false,
+    kind: "Police help on the day",
+    summary: "Police booths are set up for the festival. Their places are not marked yet.",
+    tips: ["Ask a police officer for help if you lose someone.", "Call 100 for police."],
+    q: "Police booth Mahamaham Kumbakonam" },
+  { id: "f-firstaid", cat: "help", name: "First aid post", offmap: true, confirmed: false,
+    kind: "First aid at the festival",
+    summary: "Small first aid posts are set up for the festival. Their places are not marked yet.",
+    tips: ["Tell the staff what hurts.", "If someone is very ill or hurt, call 108."],
+    q: "First aid post Mahamaham Kumbakonam" },
+  { id: "f-ambulance", cat: "help", name: "Ambulance: call 108", offmap: true, confirmed: false, call: "108",
+    kind: "Emergency ambulance",
+    summary: "Call 108 for an ambulance. Tell them where you are and what happened.",
+    tips: ["Stay with the person and keep them calm.", "Do not move someone who may be badly hurt, unless they are in danger."],
+    q: "Ambulance service Kumbakonam" },
+  { id: "f-fire", cat: "help", name: "Fire engine: call 101", offmap: true, confirmed: false, call: "101",
+    kind: "Fire service",
+    summary: "Call 101 for the fire service. Tell them where the fire is.",
+    tips: ["Move away from smoke and fire.", "Tell a police officer or volunteer as well."],
+    q: "Fire station Kumbakonam" }
 ];
 
 const HELP = [
@@ -355,6 +417,7 @@ if (readOk) savePlan();
 const byId = id => PLACES.find(p => p.id === id) || null;
 const visible = p => !!p && state.active.has(p.cat) && (!state.query || (p.name + " " + p.summary).toLowerCase().includes(state.query));
 const drawn = p => !p.offmap;
+const hasPos = p => typeof p.lat === "number" && typeof p.lng === "number";
 
 function haversine(a, b) {
   const R = 6371000, toRad = d => d * Math.PI / 180;
@@ -376,7 +439,9 @@ function setSheet(open) {
   sheetBody.inert = !open;
   sheetToggle.setAttribute("aria-expanded", open ? "true" : "false");
   locateBtn.classList.toggle("hidden-open", open);
+  document.getElementById("sosBtn").classList.toggle("hidden-open", open);
 }
+document.getElementById("sosBtn").addEventListener("click", () => showView("help"));
 sheetToggle.addEventListener("click", () => setSheet(!state.sheetOpen));
 // Padding keeps the selected marker above the sheet when the map centres on it.
 function mapPadding() { return { top: 80, bottom: state.sheetOpen ? sheet.offsetHeight : 150, left: 20, right: 20 }; }
@@ -485,7 +550,7 @@ function renderSheet() {
   kind.textContent = CATS[p.cat].label + " · " + p.kind;
   const h = document.createElement("h2"); h.textContent = p.name; h.tabIndex = -1;
   const peek = document.createElement("p"); peek.className = "peek";
-  peek.textContent = state.you ? fmtDist(haversine(state.you, p)) + " away in a straight line" : "Tap the handle to see details";
+  peek.textContent = state.you && hasPos(p) ? fmtDist(haversine(state.you, p)) + " away in a straight line" : "Tap here to see more";
   const sum = document.createElement("p"); sum.className = "sum"; sum.textContent = p.summary;
   const h3 = document.createElement("h3"); h3.textContent = "Good to know";
   const ul = document.createElement("ul");
@@ -501,8 +566,16 @@ function renderSheet() {
   save.textContent = "Save to plan";
   save.addEventListener("click", () => togglePlan(p.id));
   acts.append(dir, save);
+  if (p.call) {
+    const call = document.createElement("a");
+    call.className = "btn primary"; call.href = "tel:" + p.call;
+    call.textContent = "Call " + p.call + " now";
+    acts.insertBefore(call, dir);
+  }
   const approx = document.createElement("p"); approx.className = "approx";
-  approx.textContent = p.confirmed ? "Position checked on site." : "Approximate map position. Not yet checked on site.";
+  approx.textContent = p.confirmed ? "Position checked on site."
+    : !hasPos(p) ? "This place is not marked on the map yet. Ask a volunteer or police officer where it is."
+    : "Approximate map position. Not yet checked on site.";
   sheetBody.append(kind, h, peek, sum, h3, ul, acts, approx);
 }
 
@@ -598,7 +671,7 @@ function renderPlaces() {
     const t = document.createElement("div");
     const n = document.createElement("div"); n.className = "name"; n.textContent = p.name;
     const m = document.createElement("div"); m.className = "meta";
-    m.textContent = CATS[p.cat].label + " · " + p.kind + (state.you ? " · " + fmtDist(haversine(state.you, p)) : "");
+    m.textContent = CATS[p.cat].label + " · " + p.kind + (state.you && hasPos(p) ? " · " + fmtDist(haversine(state.you, p)) : "");
     t.append(n, m);
     const go = document.createElement("span"); go.setAttribute("aria-hidden", "true"); go.textContent = "›";
     b.append(dot, t, go);
