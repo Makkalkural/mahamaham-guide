@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0b161b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mahamaham">
+<title>Mahamaham Visitor Guide</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="maplibre-gl.css">
+<style>
+:root {
+  --bg: #0b161b; --panel: #11212a; --ink: #eef2ef; --muted: #98abb2; --hair: rgba(238,242,239,.14);
+  --brass: #e8b15a; --on-brass: #1d1405;
+  --temple: #e8937b; --transport: #86b8e6; --stay: #86d4a4; --help: #c2aaf0;
+  --warn: #f2c76b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; overscroll-behavior: none; }
+body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button { font: inherit; color: inherit; }
+h1, h2 { margin: 0; font-weight: 650; line-height: 1.2; }
+p { margin: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* One screen: view above, tab bar below. Side insets handle landscape notches. */
+.app { position: fixed; inset: 0; display: grid; grid-template-rows: 1fr auto; }
+.view { position: relative; min-height: 0; overflow: hidden; }
+.tabbar {
+  display: grid; grid-template-columns: repeat(4, 1fr); background: var(--panel); border-top: 1px solid var(--hair);
+  padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px);
+}
+.tab { min-height: 58px; background: none; border: 0; display: grid; place-items: center; gap: 2px; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
+.tab[aria-current="page"] { color: var(--brass); }
+.tab svg { width: 22px; height: 22px; }
+
+/* Map */
+#map { position: absolute; inset: 0; }
+.topbar {
+  position: absolute; z-index: 5;
+  left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
+  top: calc(env(safe-area-inset-top, 0px) + 12px); display: grid; gap: 8px;
+}
+.search {
+  width: 100%; min-height: 48px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--hair);
+  background: rgba(17,33,42,.94); color: var(--ink); font: inherit; box-shadow: 0 8px 24px rgba(0,0,0,.35);
+}
+.search::placeholder { color: var(--muted); }
+.chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hair);
+  background: rgba(17,33,42,.94); font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+}
+.chip[aria-pressed="false"] { color: var(--muted); border-style: dashed; }
+.chip[aria-pressed="false"] .dot { opacity: .35; }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+.marker {
+  position: relative; width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--bg); display: grid; place-items: center;
+  font-weight: 700; font-size: 14px; color: var(--on-brass); cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.45); padding: 0;
+}
+/* Visual stays 36px; the tap area is 44px. */
+.marker::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; }
+.marker.selected { transform: scale(1.18); box-shadow: 0 0 0 3px var(--ink), 0 4px 12px rgba(0,0,0,.5); }
+.marker.off { display: none; }
+.you { width: 18px; height: 18px; border-radius: 50%; background: #4f9cff; border: 3px solid #fff; box-shadow: 0 0 0 8px rgba(79,156,255,.25); }
+
+.fab {
+  position: absolute; z-index: 5; right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 150px);
+  width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--hair); background: var(--panel);
+  display: grid; place-items: center; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.35);
+}
+.fab.hidden-open { display: none; }
+.fab svg { width: 24px; height: 24px; }
+.notice-map {
+  position: absolute; z-index: 4; left: 12px; right: 12px; top: 128px; padding: 10px 12px; border-radius: 12px;
+  background: rgba(242,199,107,.16); color: var(--warn); font-size: 14px;
+}
+
+/* Bottom sheet */
+.sheet {
+  position: absolute; left: max(0px, env(safe-area-inset-left, 0px)); right: max(0px, env(safe-area-inset-right, 0px)); bottom: 0; z-index: 6;
+  background: var(--panel); border-top: 1px solid var(--hair); border-radius: 20px 20px 0 0; box-shadow: 0 -12px 36px rgba(0,0,0,.45);
+  max-height: 62%; overflow: auto; transform: translateY(calc(100% - 132px)); transition: transform .25s ease;
+  padding: 0 18px 18px;
+}
+.sheet.open { transform: translateY(0); }
+.sheet-head {
+  width: 100%; min-height: 44px; background: none; border: 0; padding: 14px 0 6px; cursor: pointer; text-align: center;
+  display: grid; gap: 8px; justify-items: center;
+}
+.grab { width: 44px; height: 5px; border-radius: 5px; background: var(--hair); display: block; }
+.sheet-body .kind { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.sheet-body h2 { font-size: 22px; margin-top: 4px; text-align: left; }
+.sheet-body h2:focus { outline: none; }
+.sheet-body .sum { color: var(--ink); opacity: .92; margin-top: 6px; }
+.sheet-body .peek { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.sheet-body h3 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 16px 0 6px; }
+.sheet-body ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.approx { margin-top: 14px; font-size: 13px; color: var(--muted); }
+.big-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.btn {
+  min-height: 52px; border-radius: 14px; border: 1px solid var(--hair); background: transparent; font-weight: 650; font-size: 16px;
+  display: grid; place-items: center; text-decoration: none; color: var(--ink); cursor: pointer; padding: 0 10px; text-align: center;
+}
+.btn.primary { background: var(--brass); border-color: var(--brass); color: var(--on-brass); grid-column: 1 / -1; }
+.btn[aria-pressed="true"] { border-color: var(--brass); color: var(--brass); }
+.empty-sheet { text-align: center; color: var(--muted); padding: 12px 0 6px; }
+
+/* Pages */
+.page { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: calc(env(safe-area-inset-top, 0px) + 16px) max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
+.page h1 { font-size: 28px; margin-bottom: 4px; }
+.page h1:focus { outline: none; }
+.page .lead { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+.row {
+  width: 100%; min-height: 64px; display: grid; grid-template-columns: 14px 1fr auto; gap: 12px; align-items: center; text-align: left;
+  padding: 12px; border-radius: 14px; border: 1px solid var(--hair); background: var(--panel); margin-bottom: 8px; cursor: pointer;
+}
+.row .name { font-weight: 650; }
+.row .meta { font-size: 13px; color: var(--muted); }
+.plan-row { grid-template-columns: 14px minmax(0, 1fr); row-gap: 10px; cursor: default; }
+.plan-row .move { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; }
+.plan-row .move button { min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--hair); background: transparent; }
+.plan-row .move button:disabled { opacity: .35; }
+.empty { color: var(--muted); padding: 18px 4px; }
+.help-card { background: var(--panel); border: 1px solid var(--hair); border-radius: 16px; padding: 16px; margin-bottom: 10px; }
+.help-card h2 { font-size: 18px; margin-bottom: 6px; }
+.help-card p { color: var(--muted); font-size: 14px; }
+.help-card a { display: flex; min-height: 44px; align-items: center; color: var(--brass); font-weight: 650; text-decoration: none; }
+.num { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+.status-line { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- MAP -->
+  <section class="view" id="view-map" aria-labelledby="mapTitle">
+    <h1 id="mapTitle" class="sr-only" tabindex="-1">Map</h1>
+    <div id="map" role="region" aria-label="Map of central Kumbakonam"></div>
+    <div class="topbar">
+      <input class="search" id="q" type="search" placeholder="Find a temple, station or stay" aria-label="Find a place">
+      <div class="chips" id="chips" role="group" aria-label="Show categories"></div>
+    </div>
+    <div class="notice-map" id="mapNotice" hidden></div>
+    <button class="fab" id="locate" type="button" aria-label="Show where I am on the map" title="Shows where you are on the map. Your location stays on this phone.">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+    </button>
+    <aside class="sheet" id="sheet" aria-label="Selected place">
+      <button class="sheet-head" id="sheetToggle" type="button" aria-expanded="false" aria-controls="sheetBody">
+        <span class="grab" aria-hidden="true"></span>
+        <span class="sr-only">Show or hide details</span>
+      </button>
+      <div class="sheet-body" id="sheetBody" inert></div>
+    </aside>
+    <p class="status-line" id="status" role="status"></p>
+  </section>
+
+  <!-- PLACES -->
+  <section class="view" id="view-places" aria-labelledby="placesTitle" hidden>
+    <div class="page">
+      <h1 id="placesTitle" tabindex="-1">All places</h1>
+      <p class="lead">Tap a place to see it on the map.</p>
+      <div id="placeList"></div>
+    </div>
+  </section>
+
+  <!-- PLAN -->
+  <section class="view" id="view-plan" aria-labelledby="planTitle" hidden>
+    <div class="page">
+      <h1 id="planTitle" tabindex="-1">My plan</h1>
+      <p class="lead" id="planLead"></p>
+      <div id="planList"></div>
+    </div>
+  </section>
+
+  <!-- HELP -->
+  <section class="view" id="view-help" aria-labelledby="helpTitle" hidden>
+    <div class="page">
+      <h1 id="helpTitle" tabindex="-1">Help</h1>
+      <p class="lead">Save these numbers before you arrive. Ask volunteers or police for local help when you get there.</p>
+      <div class="help-card">
+        <h2>Emergency</h2>
+        <div class="num">112</div>
+        <p>National emergency number</p>
+      </div>
+      <div class="help-card">
+        <h2>Ambulance (108)</h2>
+        <div class="num">108</div>
+        <p>Ambulance service</p>
+      </div>
+      <div class="help-card">
+        <h2>Quick searches</h2>
+        <p>Each opens a Google Maps search near the tank.</p>
+        <div id="helpLinks"></div>
+      </div>
+      <div class="help-card">
+        <h2>Festival date</h2>
+        <p>The next Mahamaham is expected in 2028. The exact date is not confirmed. Check with the Tamil Nadu HR&amp;CE department or the temple offices before you travel.</p>
+      </div>
+      <div class="help-card">
+        <h2>Privacy</h2>
+        <p>Your location is used only to show you on the map and to measure distances. It is not stored or sent anywhere. Map tiles come from OpenStreetMap, which can see the area you are viewing.</p>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabbar" aria-label="Sections">
+    <button class="tab" type="button" aria-current="page" data-view="map">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>
+    <button class="tab" type="button" data-view="places">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Places</button>
+    <button class="tab" type="button" data-view="plan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h14v17l-7-4-7 4z"/></svg>My plan</button>
+    <button class="tab" type="button" data-view="help">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>Help</button>
+  </nav>
+</div>
+
+<script src="maplibre-gl.js"></script>
+<script>
+/* ---------- Data ----------
+   Every position is a placeholder until someone checks it on site. confirmed: false shows an "approximate" note.
+   offmap: true means the place is listed but not drawn, because its position is not known yet.
+   Directions use a name search, not these coordinates. */
+const CATS = {
+  temple:    { label: "Temples",   glyph: "T" },
+  transport: { label: "Transport", glyph: "R" },
+  stay:      { label: "Stays",     glyph: "S" },
+  help:      { label: "Help",      glyph: "H" }
+};
+const COLORS = { temple: "#e8937b", transport: "#86b8e6", stay: "#86d4a4", help: "#c2aaf0" };
+
+const PLACES = [
+  { id: "tank", cat: "temple", name: "Mahamaham Tank", lat: 10.9617, lng: 79.3881, confirmed: false,
+    kind: "The heart of the festival",
+    summary: "The large sacred tank at the centre of Mahamaham. Devotees bathe here during the festival, and festival deities are brought to the tank.",
+    tips: ["The main bathing event happens here, so expect very large crowds.",
+           "Bathing carries drowning and crowd-crush risk. Check official notices on the day, do not enter the water if you cannot swim, and keep children within arm's reach.",
+           "Stay in marked areas and follow police and volunteer instructions."],
+    q: "Mahamaham Tank Kumbakonam" },
+  { id: "adi", cat: "temple", name: "Adi Kumbeswarar Temple", lat: 10.9598, lng: 79.3848, confirmed: false,
+    kind: "Shiva temple, a short walk from the tank",
+    summary: "A major Shiva temple a short walk from the tank, closely linked to the Mahamaham story.",
+    tips: ["Dress modestly and remove footwear at the entrance.", "Expect queues on festival days. Go early."],
+    q: "Adi Kumbeswarar Temple Kumbakonam" },
+  { id: "sarangapani", cat: "temple", name: "Sarangapani Temple", lat: 10.9607, lng: 79.3797, confirmed: false,
+    kind: "Vishnu temple in the town",
+    summary: "A Vishnu temple in the town, one of the well-known 108 Divya Desams.",
+    tips: ["Check opening times, which can change on festival days."],
+    q: "Sarangapani Temple Kumbakonam" },
+  { id: "ramaswamy", cat: "temple", name: "Ramaswamy Temple", lat: 10.9630, lng: 79.3800, confirmed: false,
+    kind: "A short walk from the tank",
+    summary: "A Vishnu temple in the town centre, a short walk from the tank and the main streets.",
+    tips: ["A good stop if you are walking the temple circuit on foot."],
+    q: "Ramaswamy Temple Kumbakonam" },
+  { id: "kasi", cat: "temple", name: "Kasi Viswanathar Temple", lat: 10.9650, lng: 79.3918, confirmed: false, offmap: true,
+    kind: "Shiva temple in the old town",
+    summary: "A Shiva temple in the old town. Its position is not yet checked, so it is listed here but not drawn on the map.",
+    tips: ["Check its festival arrangements with the temple office before you plan your route."],
+    q: "Kasi Viswanathar Temple Kumbakonam" },
+  { id: "nageswaran", cat: "temple", name: "Nageswaraswamy Temple", lat: 10.9708, lng: 79.3815, confirmed: false, offmap: true,
+    kind: "Navagraha shrine, linked to Rahu",
+    summary: "A Navagraha temple linked to Rahu. Its position is not yet checked, so it is listed here but not drawn on the map.",
+    tips: ["Shrine queues can be long on festival days. Allow extra time."],
+    q: "Nageswaraswamy Temple Kumbakonam" },
+  { id: "darasuram", cat: "temple", name: "Darasuram Airavatesvara Temple", lat: 10.9495, lng: 79.3432, confirmed: false, offmap: true,
+    kind: "Day trip, UNESCO World Heritage site",
+    summary: "Part of the UNESCO-listed Great Living Chola Temples, a short drive from Kumbakonam. Not drawn on the map.",
+    tips: ["Arrange the return trip before you set off."],
+    q: "Airavatesvara Temple Darasuram" },
+  { id: "rail", cat: "transport", name: "Kumbakonam Railway Station (KMU)", lat: 10.9571, lng: 79.3741, confirmed: false,
+    kind: "Southern Railway station",
+    summary: "The town station. Autos and taxis wait nearby, and the new bus stand is about 1 km away.",
+    tips: ["Book train tickets early for festival travel.", "Autos and taxis wait at the station for onward trips."],
+    q: "Kumbakonam Railway Station" },
+  { id: "bus", cat: "transport", name: "New Bus Stand", lat: 10.9655, lng: 79.3760, confirmed: false,
+    kind: "Intercity bus hub",
+    summary: "The main bus stand for intercity buses. Hotels are nearby.",
+    tips: ["Check parking and facilities on arrival. Arrangements can change during festivals."],
+    q: "Kumbakonam New Bus Stand" },
+  { id: "stay1", cat: "stay", name: "Hotel Metro", lat: 10.9583, lng: 79.3727, confirmed: false,
+    kind: "Near the station",
+    summary: "Reported near the railway station. Not checked by a visitor.",
+    tips: ["Confirm rates and availability directly before you travel."],
+    q: "Hotel Metro Kumbakonam" },
+  { id: "stay2", cat: "stay", name: "Ramana's Home Stay", lat: 10.9575, lng: 79.3735, confirmed: false,
+    kind: "Home stay near the station",
+    summary: "Reported close to the railway station. Not checked by a visitor.",
+    tips: ["Check current availability and the walking distance in Google Maps before you book."],
+    q: "Ramana's Home Stay Kumbakonam" },
+  { id: "stay3", cat: "stay", name: "Sivamurugan Hotel", lat: 10.9662, lng: 79.3770, confirmed: false,
+    kind: "60 Feet Road, near the bus stand",
+    summary: "Reported on the 60 Feet Road, near the new bus stand. Not checked by a visitor.",
+    tips: ["Confirm current facilities and rates before you go."],
+    q: "Sivamurugan Hotel Kumbakonam" },
+  { id: "hospital", cat: "help", name: "Government Hospital", lat: 10.9612, lng: 79.3830, confirmed: false, offmap: true,
+    kind: "Medical help",
+    summary: "The main government hospital in the town. Its position is not yet checked, so it is listed here but not drawn on the map.",
+    tips: ["Emergency: 112. Ambulance: 108. Save the hospital number and confirm it on the day."],
+    q: "Government Hospital Kumbakonam" },
+  { id: "tourist", cat: "help", name: "Tourist and festival help desk", offmap: true,
+    kind: "Information",
+    summary: "Help desks around the tank and the bus stand. Their locations change with each festival, so they are not drawn on the map.",
+    tips: ["Ask volunteers or police where the nearest help desk is when you arrive."],
+    q: "Tourist information Kumbakonam" }
+];
+
+const HELP = [
+  { k: "Medical", q: "hospital near Mahamaham tank Kumbakonam" },
+  { k: "Stays", q: "hotels near Mahamaham tank Kumbakonam" },
+  { k: "Transport", q: "auto taxi stand Kumbakonam railway station" },
+  { k: "Toilets", q: "public toilet near Mahamaham tank Kumbakonam" },
+  { k: "Police", q: "police station near Mahamaham tank Kumbakonam" },
+  { k: "ATMs", q: "ATM near Mahamaham tank Kumbakonam" }
+];
+
+/* ---------- State ---------- */
+const KEY = "mahamaham-app-plan-v1";
+const BACKUP_KEY = "mahamaham-app-plan-v1-backup";
+const state = { selected: "tank", active: new Set(Object.keys(CATS)), query: "", you: null, sheetOpen: false, plan: [], view: "map" };
+const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let saveOk = true;
+let readOk = true;
+try {
+  const raw = localStorage.getItem(KEY);
+  const parsed = JSON.parse(raw || "[]");
+  if (Array.isArray(parsed)) {
+    state.plan = parsed.filter((id, i, a) => PLACES.some(p => p.id === id) && a.indexOf(id) === i);
+  } else {
+    // Keep the unreadable value once, so it is not overwritten on the next change.
+    try { localStorage.setItem(BACKUP_KEY, raw); } catch (e) {}
+  }
+} catch (e) { readOk = false; state.plan = []; }
+function savePlan() {
+  try { localStorage.setItem(KEY, JSON.stringify(state.plan)); saveOk = readOk; }
+  catch (e) { saveOk = false; }
+}
+if (!readOk) saveOk = false;
+// Store the cleaned plan once, so stale or duplicate ids do not come back.
+if (readOk) savePlan();
+
+const byId = id => PLACES.find(p => p.id === id) || null;
+const visible = p => !!p && state.active.has(p.cat) && (!state.query || (p.name + " " + p.summary).toLowerCase().includes(state.query));
+const drawn = p => !p.offmap;
+
+function haversine(a, b) {
+  const R = 6371000, toRad = d => d * Math.PI / 180;
+  const dLat = toRad(b.lat - a.lat), dLng = toRad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function fmtDist(m) { return m < 1000 ? Math.round(m / 10) * 10 + " m" : (m / 1000).toFixed(1) + " km"; }
+function announce(msg) { document.getElementById("status").textContent = msg; }
+
+/* ---------- Sheet ---------- */
+const sheet = document.getElementById("sheet");
+const sheetBody = document.getElementById("sheetBody");
+const sheetToggle = document.getElementById("sheetToggle");
+const locateBtn = document.getElementById("locate");
+function setSheet(open) {
+  state.sheetOpen = open;
+  sheet.classList.toggle("open", open);
+  sheetBody.inert = !open;
+  sheetToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  locateBtn.classList.toggle("hidden-open", open);
+}
+sheetToggle.addEventListener("click", () => setSheet(!state.sheetOpen));
+// Padding keeps the selected marker above the sheet when the map centres on it.
+function mapPadding() { return { top: 80, bottom: state.sheetOpen ? sheet.offsetHeight : 150, left: 20, right: 20 }; }
+
+/* ---------- Map (optional: the lists still work if the library fails to load) ---------- */
+let map = null;
+const markers = {};
+let youMarker = null;
+const mapNotice = document.getElementById("mapNotice");
+function showMapNotice(msg) { mapNotice.textContent = msg; mapNotice.hidden = false; }
+
+if (typeof maplibregl === "undefined") {
+  showMapNotice(location.protocol === "file:"
+    ? "The map cannot load when this file is opened directly. Open the app from its web address instead. The lists, plan and help still work."
+    : "The map could not load. The lists, plan and help still work. Reload the page, and check your connection if it keeps happening.");
+} else {
+  map = new maplibregl.Map({
+    container: "map",
+    style: {
+      version: 8,
+      sources: { osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 19,
+        attribution: "© OpenStreetMap contributors" } },
+      layers: [{ id: "osm", type: "raster", source: "osm" }]
+    },
+    center: [byId("tank").lng, byId("tank").lat],
+    zoom: 15,
+    minZoom: 12,
+    maxZoom: 19,
+    attributionControl: { compact: true }
+  });
+  map.on("error", e => {
+    if (e && e.error && e.error.status !== 404) showMapNotice("Map tiles are slow or unavailable right now. Places and directions still work.");
+  });
+  PLACES.filter(drawn).forEach(p => {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "marker";
+    el.style.background = COLORS[p.cat];
+    el.textContent = CATS[p.cat].glyph;
+    el.setAttribute("aria-label", p.name);
+    el.addEventListener("click", e => { e.stopPropagation(); select(p.id, true); });
+    markers[p.id] = { el, marker: new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([p.lng, p.lat]).addTo(map) };
+  });
+}
+
+function moveTo(p, zoom) {
+  if (!map || !p || !drawn(p)) return;
+  map.easeTo({ center: [p.lng, p.lat], zoom: zoom ? Math.max(map.getZoom(), zoom) : map.getZoom(), padding: mapPadding(), duration: reduceMotion ? 0 : 350 });
+}
+
+function showYou(pos) {
+  state.you = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+  if (map) {
+    if (!youMarker) {
+      const d = document.createElement("div"); d.className = "you"; d.setAttribute("role", "img"); d.setAttribute("aria-label", "You are here");
+      youMarker = new maplibregl.Marker({ element: d }).setLngLat([state.you.lng, state.you.lat]).addTo(map);
+    } else youMarker.setLngLat([state.you.lng, state.you.lat]);
+    map.easeTo({ center: [state.you.lng, state.you.lat], zoom: Math.max(map.getZoom(), 16), padding: mapPadding(), duration: reduceMotion ? 0 : 350 });
+  }
+  announce("Your location is shown on the map.");
+  renderAll();
+}
+function locate() {
+  if (!navigator.geolocation) { announce("Location is not available on this device."); return; }
+  navigator.geolocation.getCurrentPosition(showYou, err => {
+    if (err && err.code === 1) announce("Location is blocked. Allow it in your browser settings to see where you are.");
+    else if (err && err.code === 3) announce("Finding your location took too long. Try again outside or near a window.");
+    else announce("Your location is not available right now. You can still use the map and directions.");
+  }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+}
+locateBtn.addEventListener("click", locate);
+
+/* ---------- Selection ---------- */
+// Choosing a place always shows it: its category comes back on and the search is cleared.
+function select(id, openSheet) {
+  const p = byId(id);
+  if (!p) return;
+  if (!state.active.has(p.cat) || (state.query && !visible(p))) {
+    state.active.add(p.cat);
+    state.query = "";
+    document.getElementById("q").value = "";
+    syncChips();
+  }
+  state.selected = id;
+  if (openSheet) setSheet(true);
+  moveTo(p, 15.5);
+  renderAll();
+  if (openSheet) document.querySelector("#sheetBody h2")?.focus();
+  if (openSheet && window.innerWidth < 961) {
+    document.getElementById("sheet").scrollTop = 0;
+  }
+}
+
+function renderSheet() {
+  const p = byId(state.selected);
+  sheetBody.innerHTML = "";
+  if (!p) {
+    // Nothing is selected: hide the sheet entirely instead of leaving an empty strip.
+    sheet.hidden = true;
+    setSheet(false);
+    return;
+  }
+  sheet.hidden = false;
+  const inPlan = state.plan.includes(p.id);
+  const kind = document.createElement("div"); kind.className = "kind"; kind.style.color = COLORS[p.cat];
+  kind.textContent = CATS[p.cat].label + " · " + p.kind;
+  const h = document.createElement("h2"); h.textContent = p.name; h.tabIndex = -1;
+  const peek = document.createElement("p"); peek.className = "peek";
+  peek.textContent = state.you ? fmtDist(haversine(state.you, p)) + " away in a straight line" : "Tap the handle to see details";
+  const sum = document.createElement("p"); sum.className = "sum"; sum.textContent = p.summary;
+  const h3 = document.createElement("h3"); h3.textContent = "Good to know";
+  const ul = document.createElement("ul");
+  p.tips.forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+  const acts = document.createElement("div"); acts.className = "big-actions";
+  const dir = document.createElement("a");
+  dir.className = "btn primary";
+  dir.href = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(p.q) + "&travelmode=walking";
+  dir.target = "_blank"; dir.rel = "noopener";
+  dir.textContent = "Walking directions (opens Google Maps)";
+  const save = document.createElement("button");
+  save.type = "button"; save.className = "btn"; save.setAttribute("aria-pressed", inPlan ? "true" : "false");
+  save.textContent = "Save to plan";
+  save.addEventListener("click", () => togglePlan(p.id));
+  acts.append(dir, save);
+  const approx = document.createElement("p"); approx.className = "approx";
+  approx.textContent = p.confirmed ? "Position checked on site." : "Approximate map position. Not yet checked on site.";
+  sheetBody.append(kind, h, peek, sum, h3, ul, acts, approx);
+}
+
+/* ---------- Filters and search ---------- */
+const chipsEl = document.getElementById("chips");
+const chipBtns = {};
+Object.entries(CATS).forEach(([key, c]) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.setAttribute("aria-pressed", "true");
+  b.innerHTML = '<span class="dot" style="background:' + COLORS[key] + '"></span>' + c.label;
+  b.addEventListener("click", () => {
+    state.active.has(key) ? state.active.delete(key) : state.active.add(key);
+    syncChips();
+    renderAll();
+  });
+  chipsEl.appendChild(b); chipBtns[key] = b;
+});
+function syncChips() {
+  Object.keys(CATS).forEach(k => chipBtns[k].setAttribute("aria-pressed", state.active.has(k) ? "true" : "false"));
+}
+let searchTimer = null;
+document.getElementById("q").addEventListener("input", e => {
+  clearTimeout(searchTimer);
+  const value = e.target.value;
+  searchTimer = setTimeout(() => { state.query = value.trim().toLowerCase(); renderAll(); }, 150);
+});
+
+/* ---------- Plan ---------- */
+function togglePlan(id) {
+  const p = byId(id);
+  const i = state.plan.indexOf(id);
+  if (i === -1) { state.plan.push(id); announce("Added " + p.name + " to your plan."); }
+  else { state.plan.splice(i, 1); announce("Removed " + p.name + " from your plan."); }
+  savePlan();
+  renderAll();
+}
+function movePlan(id, dir) {
+  const i = state.plan.indexOf(id), j = i + dir;
+  if (i < 0 || j < 0 || j >= state.plan.length) return;
+  [state.plan[i], state.plan[j]] = [state.plan[j], state.plan[i]];
+  savePlan();
+  renderAll();
+  // Keep focus on the moved row's button so keyboard users do not fall back to the page.
+  const sel = document.querySelector('[data-move="' + id + ':' + (dir < 0 ? "up" : "down") + '"]');
+  if (sel && !sel.disabled) sel.focus();
+}
+function renderPlan() {
+  const list = document.getElementById("planList");
+  const lead = document.getElementById("planLead");
+  list.innerHTML = "";
+  const count = state.plan.length + (state.plan.length === 1 ? " stop" : " stops") + ".";
+  lead.textContent = !readOk || !saveOk
+    ? count + " This browser is not keeping your plan, so it will be lost when you close the page."
+    : state.plan.length
+      ? count + " Saved in this browser only. Clearing site data or using private browsing removes it."
+      : "Save places from the map to build your route.";
+  if (!state.plan.length) { const e = document.createElement("p"); e.className = "empty"; e.textContent = "Nothing saved yet."; list.appendChild(e); return; }
+  state.plan.forEach((id, idx) => {
+    const p = byId(id);
+    const row = document.createElement("div"); row.className = "row plan-row";
+    const dot = document.createElement("span"); dot.className = "dot"; dot.style.background = COLORS[p.cat];
+    const t = document.createElement("div");
+    const n = document.createElement("div"); n.className = "name"; n.textContent = (idx + 1) + ". " + p.name;
+    const m = document.createElement("div"); m.className = "meta"; m.textContent = CATS[p.cat].label;
+    t.append(n, m);
+    const mv = document.createElement("div"); mv.className = "move";
+    const open = document.createElement("button"); open.type = "button"; open.textContent = "Map";
+    open.setAttribute("aria-label", "Show " + p.name + " on the map");
+    open.addEventListener("click", () => { showView("map"); select(id, true); });
+    const up = document.createElement("button"); up.type = "button"; up.textContent = "↑"; up.disabled = idx === 0;
+    up.setAttribute("aria-label", "Move " + p.name + " up"); up.dataset.move = id + ":up";
+    up.addEventListener("click", () => movePlan(id, -1));
+    const dn = document.createElement("button"); dn.type = "button"; dn.textContent = "↓"; dn.disabled = idx === state.plan.length - 1;
+    dn.setAttribute("aria-label", "Move " + p.name + " down"); dn.dataset.move = id + ":down";
+    dn.addEventListener("click", () => movePlan(id, 1));
+    const rm = document.createElement("button"); rm.type = "button"; rm.textContent = "Remove";
+    rm.setAttribute("aria-label", "Remove " + p.name + " from your plan");
+    rm.addEventListener("click", () => togglePlan(id));
+    mv.append(open, up, dn, rm);
+    row.append(dot, t, mv);
+    list.appendChild(row);
+  });
+}
+
+/* ---------- Places list ---------- */
+function renderPlaces() {
+  const list = document.getElementById("placeList");
+  list.innerHTML = "";
+  PLACES.forEach(p => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "row";
+    const dot = document.createElement("span"); dot.className = "dot"; dot.style.background = COLORS[p.cat];
+    const t = document.createElement("div");
+    const n = document.createElement("div"); n.className = "name"; n.textContent = p.name;
+    const m = document.createElement("div"); m.className = "meta";
+    m.textContent = CATS[p.cat].label + " · " + p.kind + (state.you ? " · " + fmtDist(haversine(state.you, p)) : "");
+    t.append(n, m);
+    const go = document.createElement("span"); go.setAttribute("aria-hidden", "true"); go.textContent = "›";
+    b.append(dot, t, go);
+    b.addEventListener("click", () => { showView("map"); select(p.id, true); });
+    list.appendChild(b);
+  });
+}
+
+/* ---------- Help ---------- */
+const helpEl = document.getElementById("helpLinks");
+HELP.forEach(h => {
+  const a = document.createElement("a");
+  a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(h.q);
+  a.target = "_blank"; a.rel = "noopener";
+  a.textContent = h.k + " →";
+  helpEl.appendChild(a);
+});
+
+/* ---------- Views ---------- */
+// Only the visible view is rendered, so typing and tapping stay light on a slow phone.
+function showView(name) {
+  state.view = name;
+  document.querySelectorAll(".view").forEach(v => v.hidden = v.id !== "view-" + name);
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-current", t.dataset.view === name ? "page" : "false"));
+  if (name === "map" && map) setTimeout(() => map.resize(), 50);
+  renderAll();
+  const title = document.getElementById(name === "map" ? "mapTitle" : name + "Title");
+  if (title) title.focus();
+}
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => showView(t.dataset.view)));
+
+function renderAll() {
+  // Keep a visible selection when the filters hide the current place. If nothing is visible, nothing is selected.
+  if (!visible(byId(state.selected))) {
+    const first = PLACES.find(visible);
+    state.selected = first ? first.id : null;
+  }
+  syncChips();
+  PLACES.forEach(p => {
+    const m = markers[p.id];
+    if (!m) return;
+    m.el.classList.toggle("off", !visible(p));
+    m.el.classList.toggle("selected", p.id === state.selected);
+    m.el.setAttribute("aria-pressed", p.id === state.selected ? "true" : "false");
+  });
+  renderSheet();
+  if (state.view === "places") renderPlaces();
+  if (state.view === "plan") renderPlan();
+}
+
+renderAll();
+renderPlaces();
+renderPlan();
+
+/* ---------- Offline support ---------- */
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
