@@ -761,8 +761,8 @@ function renderSheet() {
     : "The map spot is a guess. Ask a volunteer for the right place.";
   const details = document.createElement("details"); details.className = "details";
   const detailsTitle = document.createElement("summary"); detailsTitle.textContent = "More about this place";
-  details.append(detailsTitle, sum, h3, ul, approx);
-  sheetBody.append(kind, h, peek, acts, details);
+  details.append(detailsTitle, sum, h3, ul);
+  sheetBody.append(kind, h, peek, approx, acts, details);
   if (state.route && state.route.id === p.id) {
     const info = document.createElement("p"); info.className = "approx"; info.textContent = state.route.text;
     sheetBody.appendChild(info);
