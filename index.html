@@ -113,7 +113,7 @@ p { margin: 0; }
   display: grid; gap: 8px; justify-items: center;
 }
 .grab { width: 44px; height: 5px; border-radius: 5px; background: var(--hair); display: block; }
-.sheet-body .kind { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.sheet-body .kind { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
 .sheet-body h2 { font-size: 22px; margin-top: 4px; text-align: left; }
 .sheet-body h2:focus { outline: none; }
 .sheet-body .sum { color: var(--ink); opacity: .92; margin-top: 6px; }
@@ -142,7 +142,7 @@ p { margin: 0; }
   padding: 12px; border-radius: 14px; border: 1px solid var(--hair); background: var(--panel); margin-bottom: 8px; cursor: pointer;
 }
 .row .name { font-weight: 650; }
-.row .meta { font-size: 13px; color: var(--muted); }
+.row .meta { font-size: 14px; color: var(--muted); }
 .plan-row { grid-template-columns: 14px minmax(0, 1fr); row-gap: 10px; cursor: default; }
 .plan-row .move { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px; }
 .plan-row .move button { min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--hair); background: transparent; }
@@ -181,8 +181,8 @@ p { margin: 0; }
 .stop-acts button:disabled, .mini-chip:disabled { opacity: .35; cursor: default; }
 .quick-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .check-row { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
-.check-row input { width: 22px; height: 22px; accent-color: var(--brass); }
-.plan-note { color: var(--muted); font-size: 13px; }
+.check-row input { width: 24px; height: 24px; accent-color: var(--brass); }
+.plan-note { color: var(--muted); font-size: 14px; }
 
 /* On a wide screen the app keeps its phone layout: a 430 px column in the middle. */
 @media (min-width: 600px) {
@@ -208,13 +208,13 @@ p { margin: 0; }
     </div>
     <div class="notice-map" id="mapNotice" role="status" hidden></div>
     <button class="sos" id="sosBtn" type="button"><span id="sosText">Need help?</span></button>
-    <button class="fab" id="locate" type="button" aria-label="Show where I am on the map" title="Shows where you are on the map. Your location stays on this phone.">
+    <button class="fab" id="locate" type="button" data-i18n-aria="locate_aria" data-i18n-title="locate_title" aria-label="Show where I am on the map" title="Shows where you are on the map. Your location stays on this phone.">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
     </button>
     <aside class="sheet" id="sheet" aria-label="Selected place">
       <button class="sheet-head" id="sheetToggle" type="button" aria-expanded="false" aria-controls="sheetBody">
         <span class="grab" aria-hidden="true"></span>
-        <span class="sr-only">Show or hide details</span>
+        <span class="sr-only" data-i18n="sheet_toggle">Show or hide details</span>
       </button>
       <div class="sheet-body" id="sheetBody" inert></div>
     </aside>
@@ -280,17 +280,17 @@ p { margin: 0; }
       </div>
       <p class="muted-note"><span data-i18n="help_cannot">If you cannot call, show this screen to a volunteer or police officer.</span></p>
       <div class="help-card">
-        <h2>Quick searches</h2>
-        <p>Each opens a Google Maps search near the tank.</p>
+        <h2 data-i18n="qs_title">Quick searches</h2>
+        <p data-i18n="qs_lead">Each opens a Google Maps search near the tank.</p>
         <div id="helpLinks"></div>
       </div>
       <div class="help-card">
-        <h2>Festival date</h2>
-        <p>The next Mahamaham is expected in 2028. The exact date is not confirmed. Check with the Tamil Nadu HR&amp;CE department or the temple offices before you travel.</p>
+        <h2 data-i18n="fest_title">Festival date</h2>
+        <p data-i18n="fest_text">The next Mahamaham is expected in 2028. The exact date is not confirmed. Check with the Tamil Nadu HR&amp;CE department or the temple offices before you travel.</p>
       </div>
       <div class="help-card">
-        <h2>Privacy</h2>
-        <p>Your location stays on this phone unless you tap a route or directions button. The walking route is worked out by Stadia Maps. Directions open Google Maps. The map is drawn by Stadia Maps on this site and on the Vercel address. Your plan is saved only in this browser.</p>
+        <h2 data-i18n="priv_title">Privacy</h2>
+        <p data-i18n="priv_text">Your location stays on this phone unless you tap a route or directions button. The walking route is worked out by Stadia Maps. Directions open Google Maps. The map is drawn by Stadia Maps on this site and on the Vercel address. Your plan is saved only in this browser.</p>
       </div>
     </div>
   </section>
@@ -572,12 +572,12 @@ function idsFor(baseId) {
 const hasSamples = p => PLACES.some(q => q.sample && q.id.indexOf(p.id + "-s") === 0);
 
 const HELP = [
-  { k: "Medical", q: "hospital near Mahamaham tank Kumbakonam" },
-  { k: "Stays", q: "hotels near Mahamaham tank Kumbakonam" },
-  { k: "Transport", q: "auto taxi stand Kumbakonam railway station" },
-  { k: "Toilets", q: "public toilet near Mahamaham tank Kumbakonam" },
-  { k: "Police", q: "police station near Mahamaham tank Kumbakonam" },
-  { k: "ATMs", q: "ATM near Mahamaham tank Kumbakonam" }
+  { k: "Medical", tk: "help_med", q: "hospital near Mahamaham tank Kumbakonam" },
+  { k: "Stays", tk: "chip_stay", q: "hotels near Mahamaham tank Kumbakonam" },
+  { k: "Transport", tk: "chip_transport", q: "auto taxi stand Kumbakonam railway station" },
+  { k: "Toilets", tk: "n_toilet", q: "public toilet near Mahamaham tank Kumbakonam" },
+  { k: "Police", tk: "n_police", q: "police station near Mahamaham tank Kumbakonam" },
+  { k: "ATMs", tk: "help_atm", q: "ATM near Mahamaham tank Kumbakonam" }
 ];
 
 /* ---------- State ---------- */
@@ -620,12 +620,16 @@ try {
 } catch (e) {}
 function saveMeta() { try { localStorage.setItem(META_KEY, JSON.stringify(state.meta)); } catch (e) { saveOk = false; } }
 const BRING = ["Water bottle", "Phone and charger", "Some cash in small notes", "Medicine you need", "A cloth bag for rubbish", "Stay address and a family phone number"];
+const BRING_TA = { "Water bottle": "தண்ணீர் பாட்டில்", "Phone and charger": "போன் மற்றும் சார்ஜர்", "Some cash in small notes": "சிறிய நோட்டுகளில் கொஞ்சம் பணம்", "Medicine you need": "உங்களுக்குத் தேவையான மருந்து", "A cloth bag for rubbish": "குப்பைக்கு ஒரு துணிப் பை", "Stay address and a family phone number": "தங்குமிட முகவரியும் குடும்ப தொலைபேசி எண்ணும்" };
+const TEXT_COLORS = { temple: "#9a4a33", transport: "#2d5f8c", stay: "#2e6b48", facility: "#7d5b00", help: "#5c3c9e" };
+// Category text on the light theme needs darker shades to be readable; the dark theme keeps the bright colours.
+function kindColor(cat) { return document.documentElement.dataset.theme === "dark" ? COLORS[cat] : TEXT_COLORS[cat]; }
 const QUICK = [
-  { k: "Water", id: "f-water" },
-  { k: "Toilet", id: "f-toilets" },
-  { k: "Food", id: "f-food" },
-  { k: "Rest", id: "f-rest" },
-  { k: "Keep my things", id: "f-belongings" }
+  { k: "Water", key: "n_water", id: "f-water" },
+  { k: "Toilet", key: "n_toilet", id: "f-toilets" },
+  { k: "Food", key: "n_food", id: "f-food" },
+  { k: "Rest", key: "n_rest", id: "f-rest" },
+  { k: "Keep my things", key: "n_things", id: "f-belongings" }
 ];
 
 const byId = id => PLACES.find(p => p.id === id) || null;
@@ -674,7 +678,7 @@ let lang = "ta", theme = "light"; // Tamil and light are the defaults
 try { lang = localStorage.getItem("mahamaham-lang") === "en" ? "en" : "ta"; theme = localStorage.getItem("mahamaham-theme") === "dark" ? "dark" : "light"; } catch (e) {}
 document.documentElement.dataset.theme = theme;
 function styleName() { return theme === "light" ? "alidade_smooth" : "alidade_smooth_dark"; }
-const TXT = {"tab_needs": ["Needs", "தேவைகள்"], "tab_map": ["Map", "வரைபடம்"], "tab_places": ["Places", "இடங்கள்"], "tab_plan": ["My plan", "என் திட்டம்"], "tab_help": ["Help", "உதவி"], "needs_title": ["What do you need?", "உங்களுக்கு என்ன வேண்டும்?"], "needs_lead": ["Tap a picture to find it. Tap a gold button to call for help now.", "படத்தைத் தட்டவும். உடனடி உதவிக்கு தங்க நிற பொத்தானைத் தட்டவும்."], "lost_title": ["Lost a child?", "குழந்தை தொலைந்துவிட்டதா?"], "lost_1": ["Stay where you are, if it is safe.", "பாதுகாப்பாக இருந்தால், இருந்த இடத்திலேயே இருங்கள்."], "lost_2": ["Ask the nearest police officer or volunteer for help. Tell them your child's name and what they are wearing.", "அருகிலுள்ள போலீஸ் அதிகாரி அல்லது தொண்டரிடம் உதவி கேளுங்கள். குழந்தையின் பெயரையும் அவர்கள் அணிந்திருக்கும் உடையையும் சொல்லுங்கள்."], "lost_3": ["Go to your meeting point. Check My plan for it.", "சந்திப்பு இடத்திற்குச் செல்லுங்கள். என் திட்டத்தில் பார்க்கவும்."], "lost_4": ["If you cannot find them, call 100 for police.", "கண்டுபிடிக்க முடியாவிட்டால், போலீசுக்கு 100 அழைக்கவும்."], "call_amb": ["Call ambulance", "ஆம்புலன்ஸ் அழைக்க"], "call_fire": ["Call fire engine", "தீயணைப்பு வண்டி அழைக்க"], "call_police": ["Call police", "போலீஸ் அழைக்க"], "call_emerg": ["Call emergency", "அவசர உதவி அழைக்க"], "places_title": ["All places", "எல்லா இடங்களும்"], "places_lead": ["Tap a place to see it on the map.", "வரைபடத்தில் பார்க்க ஓர் இடத்தைத் தட்டவும்."], "show_all": ["Show all places", "எல்லா இடங்களையும் காட்டு"], "meet_title": ["Where we meet if we get separated", "பிரிந்தால் சந்திக்கும் இடம்"], "stops_title": ["Our stops, in order", "எங்கள் இடங்கள், வரிசையாக"], "add_title": ["Add a stop on the way", "வழியில் ஒரு இடம் சேர்"], "bring_title": ["To bring", "எடுத்துச் செல்ல"], "share_title": ["Share with family", "குடும்பத்துடன் பகிர்"], "share_btn": ["Share or copy the plan", "திட்டத்தைப் பகிர் அல்லது நகலெடு"], "here_btn": ["Tell family where I am", "நான் எங்கே இருக்கிறேன் என்று குடும்பத்திற்குச் சொல்"], "help_lead": ["Need help now? Tap a button to call. Ask the nearest volunteer or police officer for help.", "உடனடி உதவி தேவையா? அழைக்க ஒரு பொத்தானைத் தட்டவும். அருகிலுள்ள தொண்டரிடமோ போலீஸிடமோ உதவி கேளுங்கள்."], "help_cannot": ["If you cannot call, show this screen to a volunteer or police officer.", "அழைக்க முடியாவிட்டால், இந்தத் திரையை தொண்டரிடமோ போலீஸிடமோ காட்டுங்கள்."], "need_help": ["Need help?", "உதவி வேண்டுமா?"], "search_ph": ["Find a temple, station or stay", "கோயில், நிலையம் அல்லது தங்குமிடத்தைத் தேடுங்கள்"], "chip_temple": ["Temples", "கோயில்கள்"], "chip_transport": ["Transport", "போக்குவரத்து"], "chip_stay": ["Stays", "தங்குமிடம்"], "chip_facility": ["Facilities", "வசதிகள்"], "chip_help": ["Help", "உதவி"], "walk": ["Walking directions (opens Google Maps)", "நடந்து செல்லும் வழி (Google Maps-இல் திறக்கும்)"], "walk_here": ["Walk from here (opens Google Maps)", "இங்கிருந்து நடக்க (Google Maps-இல் திறக்கும்)"], "route_btn": ["Show walking route on map", "வரைபடத்தில் நடைப் பாதையைக் காட்டு"], "save": ["Save to plan", "திட்டத்தில் சேர்"], "more": ["More about this place", "இந்த இடம் பற்றி மேலும்"], "good": ["Good to know", "தெரிந்து கொள்ள வேண்டியவை"], "theme_dark": ["Dark screen", "இருண்ட திரை"], "theme_light": ["Light screen", "வெளிச்சத் திரை"], "call_now": ["Call {n} now", "{n} அழைக்க"], "turn_loc": ["Turn on location to see how far it is", "இருப்பிடத்தை இயக்கினால் எவ்வளவு தூரம் என்று தெரியும்"], "away": ["away", "தொலைவில்"], "n_water": ["Water", "தண்ணீர்"], "n_toilet": ["Toilet", "கழிப்பறை"], "n_food": ["Food", "உணவு"], "n_rest": ["Rest", "ஓய்வு"], "n_bin": ["Bin", "குப்பைத் தொட்டி"], "n_things": ["Keep my things", "என் பொருட்களை வைக்க"], "n_police": ["Police", "போலீஸ்"], "n_firstaid": ["First aid", "முதலுதவி"], "n_hospital": ["Hospital", "மருத்துவமனை"], "n_amb": ["Ambulance", "ஆம்புலன்ஸ்"], "n_fire": ["Fire engine", "தீயணைப்பு வண்டி"], "route_info": ["Walking route: about {m} min, {d}. The route goes to the approximate map position.", "நடை வழி: சுமார் {m} நிமிடம், {d}. இந்த வழி தோராயமான வரைபட இடத்திற்குச் செல்கிறது."], "sample_note": ["SAMPLE: a made-up spot for demonstration only. It is not a real place.", "மாதிரி: செயல்விளக்கத்திற்காக மட்டும் உருவாக்கப்பட்ட இடம். இது உண்மையான இடம் அல்ல."], "checked_site": ["Position checked on site.", "இடம் நேரில் சரிபார்க்கப்பட்டது."], "not_marked": ["This place is not marked on the map yet. Ask a volunteer or police officer where it is.", "இந்த இடம் இன்னும் வரைபடத்தில் குறிக்கப்படவில்லை. தன்னார்வலர் அல்லது போலீஸ் அதிகாரியிடம் கேளுங்கள்."], "spot_guess": ["The map spot is a guess. Ask a volunteer for the right place.", "வரைபடத்தில் உள்ள இடம் தோராயமானது. சரியான இடத்தை தன்னார்வலரிடம் கேளுங்கள்."], "gmap": ["Open in Google Maps", "Google Maps-இல் திறக்க"]};
+const TXT = {"tab_needs": ["Needs", "தேவைகள்"], "tab_map": ["Map", "வரைபடம்"], "tab_places": ["Places", "இடங்கள்"], "tab_plan": ["My plan", "என் திட்டம்"], "tab_help": ["Help", "உதவி"], "needs_title": ["What do you need?", "உங்களுக்கு என்ன வேண்டும்?"], "needs_lead": ["Tap a picture to find it. Tap a gold button to call for help now.", "படத்தைத் தட்டவும். உடனடி உதவிக்கு தங்க நிற பொத்தானைத் தட்டவும்."], "lost_title": ["Lost a child?", "குழந்தை தொலைந்துவிட்டதா?"], "lost_1": ["Stay where you are, if it is safe.", "பாதுகாப்பாக இருந்தால், இருந்த இடத்திலேயே இருங்கள்."], "lost_2": ["Ask the nearest police officer or volunteer for help. Tell them your child's name and what they are wearing.", "அருகிலுள்ள போலீஸ் அதிகாரி அல்லது தொண்டரிடம் உதவி கேளுங்கள். குழந்தையின் பெயரையும் அவர்கள் அணிந்திருக்கும் உடையையும் சொல்லுங்கள்."], "lost_3": ["Go to your meeting point. Check My plan for it.", "சந்திப்பு இடத்திற்குச் செல்லுங்கள். என் திட்டத்தில் பார்க்கவும்."], "lost_4": ["If you cannot find them, call 100 for police.", "கண்டுபிடிக்க முடியாவிட்டால், போலீசுக்கு 100 அழைக்கவும்."], "call_amb": ["Call ambulance", "ஆம்புலன்ஸ் அழைக்க"], "call_fire": ["Call fire engine", "தீயணைப்பு வண்டி அழைக்க"], "call_police": ["Call police", "போலீஸ் அழைக்க"], "call_emerg": ["Call emergency", "அவசர உதவி அழைக்க"], "places_title": ["All places", "எல்லா இடங்களும்"], "places_lead": ["Tap a place to see it on the map.", "வரைபடத்தில் பார்க்க ஓர் இடத்தைத் தட்டவும்."], "show_all": ["Show all places", "எல்லா இடங்களையும் காட்டு"], "meet_title": ["Where we meet if we get separated", "பிரிந்தால் சந்திக்கும் இடம்"], "stops_title": ["Our stops, in order", "எங்கள் இடங்கள், வரிசையாக"], "add_title": ["Add a stop on the way", "வழியில் ஒரு இடம் சேர்"], "bring_title": ["To bring", "எடுத்துச் செல்ல"], "share_title": ["Share with family", "குடும்பத்துடன் பகிர்"], "share_btn": ["Share or copy the plan", "திட்டத்தைப் பகிர் அல்லது நகலெடு"], "here_btn": ["Tell family where I am", "நான் எங்கே இருக்கிறேன் என்று குடும்பத்திற்குச் சொல்"], "help_lead": ["Need help now? Tap a button to call. Ask the nearest volunteer or police officer for help.", "உடனடி உதவி தேவையா? அழைக்க ஒரு பொத்தானைத் தட்டவும். அருகிலுள்ள தொண்டரிடமோ போலீஸிடமோ உதவி கேளுங்கள்."], "help_cannot": ["If you cannot call, show this screen to a volunteer or police officer.", "அழைக்க முடியாவிட்டால், இந்தத் திரையை தொண்டரிடமோ போலீஸிடமோ காட்டுங்கள்."], "need_help": ["Need help?", "உதவி வேண்டுமா?"], "search_ph": ["Find a temple, station or stay", "கோயில், நிலையம் அல்லது தங்குமிடத்தைத் தேடுங்கள்"], "chip_temple": ["Temples", "கோயில்கள்"], "chip_transport": ["Transport", "போக்குவரத்து"], "chip_stay": ["Stays", "தங்குமிடம்"], "chip_facility": ["Facilities", "வசதிகள்"], "chip_help": ["Help", "உதவி"], "walk": ["Walking directions (opens Google Maps)", "நடந்து செல்லும் வழி (Google Maps-இல் திறக்கும்)"], "walk_here": ["Walk from here (opens Google Maps)", "இங்கிருந்து நடக்க (Google Maps-இல் திறக்கும்)"], "route_btn": ["Show walking route on map", "வரைபடத்தில் நடைப் பாதையைக் காட்டு"], "save": ["Save to plan", "திட்டத்தில் சேர்"], "more": ["More about this place", "இந்த இடம் பற்றி மேலும்"], "good": ["Good to know", "தெரிந்து கொள்ள வேண்டியவை"], "theme_dark": ["Dark screen", "இருண்ட திரை"], "theme_light": ["Light screen", "வெளிச்சத் திரை"], "call_now": ["Call {n} now", "{n} அழைக்க"], "turn_loc": ["Turn on location to see how far it is", "இருப்பிடத்தை இயக்கினால் எவ்வளவு தூரம் என்று தெரியும்"], "away": ["away", "தொலைவில்"], "n_water": ["Water", "தண்ணீர்"], "n_toilet": ["Toilet", "கழிப்பறை"], "n_food": ["Food", "உணவு"], "n_rest": ["Rest", "ஓய்வு"], "n_bin": ["Bin", "குப்பைத் தொட்டி"], "n_things": ["Keep my things", "என் பொருட்களை வைக்க"], "n_police": ["Police", "போலீஸ்"], "n_firstaid": ["First aid", "முதலுதவி"], "n_hospital": ["Hospital", "மருத்துவமனை"], "n_amb": ["Ambulance", "ஆம்புலன்ஸ்"], "n_fire": ["Fire engine", "தீயணைப்பு வண்டி"], "route_info": ["Walking route: about {m} min, {d}. The route goes to the approximate map position.", "நடை வழி: சுமார் {m} நிமிடம், {d}. இந்த வழி தோராயமான வரைபட இடத்திற்குச் செல்கிறது."], "sample_note": ["SAMPLE: a made-up spot for demonstration only. It is not a real place.", "மாதிரி: செயல்விளக்கத்திற்காக மட்டும் உருவாக்கப்பட்ட இடம். இது உண்மையான இடம் அல்ல."], "checked_site": ["Position checked on site.", "இடம் நேரில் சரிபார்க்கப்பட்டது."], "not_marked": ["This place is not marked on the map yet. Ask a volunteer or police officer where it is.", "இந்த இடம் இன்னும் வரைபடத்தில் குறிக்கப்படவில்லை. தன்னார்வலர் அல்லது போலீஸ் அதிகாரியிடம் கேளுங்கள்."], "spot_guess": ["The map spot is a guess. Ask a volunteer for the right place.", "வரைபடத்தில் உள்ள இடம் தோராயமானது. சரியான இடத்தை தன்னார்வலரிடம் கேளுங்கள்."], "gmap": ["Open in Google Maps", "Google Maps-இல் திறக்க"], "plan_lead": ["Set the meeting point and times, then share the plan with your family.", "சந்திக்கும் இடத்தையும் நேரங்களையும் அமைத்து, குடும்பத்துடன் திட்டத்தைப் பகிருங்கள்."], "not_saved": ["This browser is not keeping your plan, so it will be lost when you close the page.", "இந்த உலாவி உங்கள் திட்டத்தைச் சேமிக்கவில்லை, பக்கத்தை மூடும்போது அது அழிந்துவிடும்."], "stop_one": ["{n} stop.", "{n} இடம்."], "stop_many": ["{n} stops.", "{n} இடங்கள்."], "meet_ph": ["For example: the big tree by the north gate", "எடுத்துக்காட்டு: வடக்கு வாசலில் உள்ள பெரிய மரம்"], "meet_aria": ["Meeting point", "சந்திக்கும் இடம்"], "meet_help": ["Pick a place that is easy to find, such as a shop name, a gate or a tree. Tell everyone before you go.", "எளிதில் கண்டுபிடிக்கக்கூடிய இடத்தைத் தேர்ந்தெடுங்கள், எடுத்துக்காட்டாக ஒரு கடையின் பெயர், ஒரு வாசல் அல்லது ஒரு மரம். செல்வதற்கு முன் எல்லோருக்கும் சொல்லுங்கள்."], "no_stops": ["No stops yet. Open a place in Places and tap Save to plan, or add one below.", "இன்னும் இடங்கள் இல்லை. இடங்கள் பட்டியலில் ஓர் இடத்தைத் திறந்து “திட்டத்தில் சேர்” என்பதைத் தட்டுங்கள், அல்லது கீழே ஒன்றைச் சேருங்கள்."], "time_for": ["Time for {n}", "{n} நேரம்"], "show_on_map": ["Show {n} on the map", "{n} வரைபடத்தில் காட்டு"], "move_up": ["Move {n} up", "{n} மேலே நகர்த்து"], "move_down": ["Move {n} down", "{n} கீழே நகர்த்து"], "remove_btn": ["Remove", "நீக்கு"], "remove_aria": ["Remove {n} from your plan", "{n} திட்டத்திலிருந்து நீக்கு"], "map_btn": ["Map", "வரைபடம்"], "added_pre": ["Added: ", "சேர்க்கப்பட்டது: "], "already_pre": ["Already in your plan: ", "ஏற்கெனவே திட்டத்தில்: "], "add_pre": ["Add to your plan: ", "திட்டத்தில் சேர்: "], "added_plan": ["Added {n} to your plan.", "{n} திட்டத்தில் சேர்க்கப்பட்டது."], "removed_plan": ["Removed {n} from your plan.", "{n} திட்டத்திலிருந்து நீக்கப்பட்டது."], "finding_loc": ["Finding your location…", "உங்கள் இருப்பிடத்தைக் கண்டறிகிறது…"], "share_note": ["This plan is saved on this phone only. Share it so everyone has a copy.", "இந்தத் திட்டம் இந்தத் தொலைபேசியில் மட்டுமே சேமிக்கப்படுகிறது. எல்லோருக்கும் ஒரு நகல் கிடைக்க அதைப் பகிருங்கள்."], "plan_text_aria": ["Your plan as text", "உங்கள் திட்டம், உரையாக"], "qs_title": ["Quick searches", "விரைவுத் தேடல்கள்"], "qs_lead": ["Each opens a Google Maps search near the tank.", "ஒவ்வொன்றும் குளத்திற்கு அருகில் Google Maps தேடலைத் திறக்கும்."], "help_med": ["Medical", "மருத்துவம்"], "help_atm": ["ATMs", "ஏடிஎம்"], "fest_title": ["Festival date", "திருவிழா தேதி"], "fest_text": ["The next Mahamaham is expected in 2028. The exact date is not confirmed. Check with the Tamil Nadu HR&CE department or the temple offices before you travel.", "அடுத்த மகாமகம் 2028 ஆம் ஆண்டில் நடைபெறும் என எதிர்பார்க்கப்படுகிறது. சரியான தேதி இன்னும் உறுதி செய்யப்படவில்லை. பயணம் செய்வதற்கு முன் தமிழ்நாடு இந்து சமய அறநிலையத்துறை அல்லது கோயில் அலுவலகங்களிடம் சரிபாருங்கள்."], "priv_title": ["Privacy", "தனியுரிமை"], "priv_text": ["Your location stays on this phone unless you tap a route or directions button. The walking route is worked out by Stadia Maps. Directions open Google Maps. The map is drawn by Stadia Maps on this site and on the Vercel address. Your plan is saved only in this browser.", "உங்கள் இருப்பிடம் வழி அல்லது திசைகள் பொத்தானை நீங்கள் தட்டும் வரை இந்தத் தொலைபேசியிலேயே இருக்கும். நடை வழியை Stadia Maps கணக்கிடுகிறது. திசைகள் Google Maps-இல் திறக்கும். இந்தத் தளத்திலும் Vercel முகவரியிலும் வரைபடத்தை Stadia Maps வரைகிறது. உங்கள் திட்டம் இந்த உலாவியில் மட்டுமே சேமிக்கப்படும்."], "sheet_toggle": ["Show or hide details", "விவரங்களைக் காட்டு அல்லது மறை"], "locate_aria": ["Show where I am on the map", "நான் இருக்கும் இடத்தை வரைபடத்தில் காட்டு"], "locate_title": ["Shows where you are on the map. Your location stays on this phone.", "நீங்கள் இருக்கும் இடத்தை வரைபடத்தில் காட்டும். உங்கள் இருப்பிடம் இந்தத் தொலைபேசியிலேயே இருக்கும்."]};
 function t(key) { const row = TXT[key]; if (!row) return key; return lang === "ta" ? row[1] : row[0]; }
 let map = null;
 const markers = {};
@@ -833,7 +837,7 @@ function renderSheet() {
   }
   sheet.hidden = false;
   const inPlan = state.plan.includes(p.id);
-  const kind = document.createElement("div"); kind.className = "kind"; kind.style.color = COLORS[p.cat];
+  const kind = document.createElement("div"); kind.className = "kind"; kind.style.color = kindColor(p.cat);
   kind.textContent = t("chip_" + p.cat) + " · " + pt(p).kind;
   const h = document.createElement("h2"); h.textContent = pt(p).name; h.tabIndex = -1;
   const peek = document.createElement("p"); peek.className = "peek";
@@ -928,12 +932,12 @@ document.getElementById("q").addEventListener("input", e => {
 function togglePlan(id) {
   const p = byId(id);
   const i = state.plan.indexOf(id);
-  if (i === -1) { state.plan.push(id); announce("Added " + pt(p).name + " to your plan."); }
+  if (i === -1) { state.plan.push(id); announce(t("added_plan").replace("{n}", pt(p).name)); }
   else {
     state.plan.splice(i, 1);
     delete state.meta.times[id];
     saveMeta();
-    announce("Removed " + pt(p).name + " from your plan.");
+    announce(t("removed_plan").replace("{n}", pt(p).name));
   }
   savePlan();
   renderAll();
@@ -979,28 +983,28 @@ function renderPlan() {
   const list = document.getElementById("planList");
   const lead = document.getElementById("planLead");
   list.innerHTML = "";
-  const count = state.plan.length + (state.plan.length === 1 ? " stop" : " stops") + ".";
+  const count = t(state.plan.length === 1 ? "stop_one" : "stop_many").replace("{n}", state.plan.length);
   lead.textContent = !saveOk
-    ? count + " This browser is not keeping your plan, so it will be lost when you close the page."
-    : "Set the meeting point and times, then share the plan with your family. " + count;
+    ? count + " " + t("not_saved")
+    : t("plan_lead") + " " + count;
 
   // Meeting point
   const meetSec = planSection(t("meet_title"));
   const meet = document.createElement("input");
   meet.type = "text"; meet.id = "meetInput"; meet.className = "plan-input";
-  meet.placeholder = "For example: the big tree by the north gate";
+  meet.placeholder = t("meet_ph");
   meet.value = state.meta.meet;
-  meet.setAttribute("aria-label", "Meeting point");
+  meet.setAttribute("aria-label", t("meet_aria"));
   meet.addEventListener("change", () => { state.meta.meet = meet.value.trim(); saveMeta(); renderPlanPreview(); });
   const meetNote = document.createElement("p"); meetNote.className = "plan-note";
-  meetNote.textContent = "Pick a place that is easy to find, such as a shop name, a gate or a tree. Tell everyone before you go.";
+  meetNote.textContent = t("meet_help");
   meetSec.append(meet, meetNote);
 
   // Stops in order, with a time for each
   const stopsSec = planSection(t("stops_title"));
   if (!state.plan.length) {
     const e = document.createElement("p"); e.className = "plan-note";
-    e.textContent = "No stops yet. Open a place in Places and tap Save to plan, or add one below.";
+    e.textContent = t("no_stops");
     stopsSec.appendChild(e);
   }
   state.plan.forEach((id, idx) => {
@@ -1012,23 +1016,23 @@ function renderPlan() {
     top.append(n, name);
     const time = document.createElement("input");
     time.type = "time"; time.className = "plan-input"; time.value = state.meta.times[id] || "";
-    time.setAttribute("aria-label", "Time for " + pt(p).name);
+    time.setAttribute("aria-label", t("time_for").replace("{n}", pt(p).name));
     time.addEventListener("change", () => {
       if (time.value) state.meta.times[id] = time.value; else delete state.meta.times[id];
       saveMeta(); renderPlanPreview();
     });
     const acts = document.createElement("div"); acts.className = "stop-acts";
-    const open = document.createElement("button"); open.type = "button"; open.textContent = "Map";
-    open.setAttribute("aria-label", "Show " + pt(p).name + " on the map");
+    const open = document.createElement("button"); open.type = "button"; open.textContent = t("map_btn");
+    open.setAttribute("aria-label", t("show_on_map").replace("{n}", pt(p).name));
     open.addEventListener("click", () => { showView("map"); select(id, true); });
     const up = document.createElement("button"); up.type = "button"; up.textContent = "↑"; up.disabled = idx === 0;
-    up.setAttribute("aria-label", "Move " + pt(p).name + " up"); up.dataset.move = id + ":up";
+    up.setAttribute("aria-label", t("move_up").replace("{n}", pt(p).name)); up.dataset.move = id + ":up";
     up.addEventListener("click", () => movePlan(id, -1));
     const dn = document.createElement("button"); dn.type = "button"; dn.textContent = "↓"; dn.disabled = idx === state.plan.length - 1;
-    dn.setAttribute("aria-label", "Move " + pt(p).name + " down"); dn.dataset.move = id + ":down";
+    dn.setAttribute("aria-label", t("move_down").replace("{n}", pt(p).name)); dn.dataset.move = id + ":down";
     dn.addEventListener("click", () => movePlan(id, 1));
-    const rm = document.createElement("button"); rm.type = "button"; rm.textContent = "Remove";
-    rm.setAttribute("aria-label", "Remove " + pt(p).name + " from your plan");
+    const rm = document.createElement("button"); rm.type = "button"; rm.textContent = t("remove_btn");
+    rm.setAttribute("aria-label", t("remove_aria").replace("{n}", pt(p).name));
     rm.addEventListener("click", () => togglePlan(id));
     acts.append(open, up, dn, rm);
     stop.append(top, time, acts);
@@ -1043,9 +1047,9 @@ function renderPlan() {
   QUICK.forEach(q => {
     const b = document.createElement("button"); b.type = "button"; b.className = "mini-chip";
     const added = state.plan.includes(q.id);
-    b.textContent = (added ? "Added: " : "+ ") + q.k;
+    b.textContent = (added ? t("added_pre") : "+ ") + t(q.key);
     b.disabled = added;
-    b.setAttribute("aria-label", (added ? "Already in your plan: " : "Add to your plan: ") + q.k);
+    b.setAttribute("aria-label", (added ? t("already_pre") : t("add_pre")) + t(q.key));
     b.addEventListener("click", () => { togglePlan(q.id); });
     quick.appendChild(b);
   });
@@ -1058,7 +1062,7 @@ function renderPlan() {
     const row = document.createElement("label"); row.className = "check-row";
     const box = document.createElement("input"); box.type = "checkbox"; box.checked = !!state.meta.bring[item];
     box.addEventListener("change", () => { state.meta.bring[item] = box.checked; saveMeta(); renderPlanPreview(); });
-    const txt = document.createElement("span"); txt.textContent = item;
+    const txt = document.createElement("span"); txt.textContent = lang === "ta" ? BRING_TA[item] : item;
     row.append(box, txt);
     bringSec.appendChild(row);
   });
@@ -1069,7 +1073,7 @@ function renderPlan() {
   const preview = document.createElement("textarea");
   preview.id = "planPreview"; preview.readOnly = true; preview.rows = 8; preview.className = "plan-input plan-preview";
   preview.value = planText();
-  preview.setAttribute("aria-label", "Your plan as text");
+  preview.setAttribute("aria-label", t("plan_text_aria"));
   const shareBtn = document.createElement("button"); shareBtn.type = "button"; shareBtn.className = "btn primary";
   shareBtn.textContent = t("share_btn");
   shareBtn.addEventListener("click", () => {
@@ -1085,13 +1089,13 @@ function renderPlan() {
     }
   });
   const shareNote = document.createElement("p"); shareNote.className = "plan-note";
-  shareNote.textContent = "This plan is saved on this phone only. Share it so everyone has a copy.";
+  shareNote.textContent = t("share_note");
   // "I'm here": a message with this phone's position and the meeting point. Location is read only when tapped.
   const hereBtn = document.createElement("button"); hereBtn.type = "button"; hereBtn.className = "btn";
   hereBtn.textContent = t("here_btn");
   hereBtn.addEventListener("click", () => {
     if (!navigator.geolocation) { announce("Location is not available on this phone."); return; }
-    announce("Finding your location…");
+    announce(t("finding_loc"));
     navigator.geolocation.getCurrentPosition(pos => {
       const link = "https://www.google.com/maps?q=" + pos.coords.latitude.toFixed(6) + "," + pos.coords.longitude.toFixed(6);
       const text = "I'm here: " + link + (state.meta.meet ? "\nMeeting point: " + state.meta.meet : "") + "\nIf we get separated, go to the meeting point.";
@@ -1111,7 +1115,7 @@ function renderPlan() {
 function renderPlaces() {
   const list = document.getElementById("placeList");
   list.innerHTML = "";
-  document.getElementById("placesTitle").textContent = state.need ? state.need.label : "All places";
+  document.getElementById("placesTitle").textContent = state.need ? t(state.need.key) : t("places_title");
   document.getElementById("showAll").hidden = !state.need;
   const items = PLACES.filter(p => !hasSamples(p) && state.active.has(p.cat)
     && (!state.query || (p.name + " " + p.summary + " " + pt(p).name + " " + pt(p).summary).toLowerCase().includes(state.query))
@@ -1143,7 +1147,7 @@ HELP.forEach(h => {
   const a = document.createElement("a");
   a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(h.q);
   a.target = "_blank"; a.rel = "noopener";
-  a.textContent = h.k + " →";
+  a.textContent = t(h.tk) + " →";
   helpEl.appendChild(a);
 });
 
@@ -1169,7 +1173,7 @@ NEEDS.forEach(n => {
   const icon = document.createElement("span"); icon.className = "need-icon"; icon.setAttribute("aria-hidden", "true"); icon.textContent = n.icon;
   const name = document.createElement("span"); name.textContent = t(n.key);
   b.append(icon, name);
-  b.addEventListener("click", () => { state.need = { label: n.k, ids: n.ids }; showView("places"); });
+  b.addEventListener("click", () => { state.need = { label: n.k, key: n.key, ids: n.ids }; showView("places"); });
   needGrid.appendChild(b);
 });
 document.getElementById("showAll").addEventListener("click", () => {
@@ -1224,7 +1228,10 @@ function applyLang() {
   Object.keys(CATS).forEach(key => {
     [chipBtns[key], listChipBtns[key]].forEach(b => { b.innerHTML = '<span class="dot" style="background:' + COLORS[key] + '"></span>' + t("chip_" + key); });
   });
-  Array.from(needGrid.children).forEach((b, i) => { b.children[1].textContent = t(NEEDS[i].key); });
+  Array.from(needGrid.children).forEach((b, i) => { b.children[1].textContent = t(NEEDS[i].key); b.setAttribute("aria-label", t(NEEDS[i].key)); });
+  Array.from(helpEl.children).forEach((a, i) => { a.textContent = t(HELP[i].tk) + " →"; });
+  document.querySelectorAll("[data-i18n-aria]").forEach(el => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
+  document.querySelectorAll("[data-i18n-title]").forEach(el => el.setAttribute("title", t(el.dataset.i18nTitle)));
   renderAll(); renderPlaces(); renderPlan(); renderSheet();
 }
 document.getElementById("langBtn").addEventListener("click", () => {
@@ -1236,7 +1243,7 @@ document.getElementById("themeBtn").addEventListener("click", () => {
   theme = theme === "light" ? "dark" : "light";
   document.documentElement.dataset.theme = theme;
   try { localStorage.setItem("mahamaham-theme", theme); } catch (e) {}
-  clearRoute();
+  clearRoute(); renderSheet();
   if (map && stadiaKey) map.setStyle("https://tiles.stadiamaps.com/styles/" + styleName() + ".json?api_key=" + stadiaKey);
   applyLang();
 });
