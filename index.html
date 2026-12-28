@@ -153,6 +153,20 @@ p { margin: 0; }
 .list-controls { display: grid; gap: 10px; margin-bottom: 12px; }
 .list-controls .btn { justify-self: start; }
 .status-line { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.plan-block { display: grid; gap: 10px; padding: 14px; margin-bottom: 12px; border-radius: 16px; border: 1px solid var(--hair); background: var(--panel); }
+.plan-block h2 { font-size: 17px; }
+.plan-input { font: inherit; width: 100%; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--hair); background: var(--bg); color: var(--ink); }
+.plan-preview { min-height: 160px; padding: 10px 12px; line-height: 1.5; resize: vertical; }
+.stop { display: grid; gap: 8px; padding: 12px; border-radius: 14px; border: 1px solid var(--hair); background: var(--bg); }
+.stop-top { display: flex; gap: 10px; align-items: center; font-weight: 650; }
+.stop-top .n { color: var(--brass); min-width: 1.4em; }
+.stop-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.stop-acts button, .mini-chip { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--hair); background: transparent; color: var(--ink); cursor: pointer; }
+.stop-acts button:disabled, .mini-chip:disabled { opacity: .35; cursor: default; }
+.quick-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.check-row { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
+.check-row input { width: 22px; height: 22px; accent-color: var(--brass); }
+.plan-note { color: var(--muted); font-size: 13px; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
@@ -440,6 +454,29 @@ if (!readOk) saveOk = false;
 // Store the cleaned plan once, so stale or duplicate ids do not come back.
 if (readOk) savePlan();
 
+// Plan details kept with the stops: meeting point, time for each stop, and things to bring.
+const META_KEY = "mahamaham-app-plan-meta-v1";
+state.meta = { meet: "", times: {}, bring: {} };
+try {
+  const m = JSON.parse(localStorage.getItem(META_KEY) || "null");
+  if (m && typeof m === "object") {
+    state.meta = {
+      meet: typeof m.meet === "string" ? m.meet : "",
+      times: m.times && typeof m.times === "object" ? m.times : {},
+      bring: m.bring && typeof m.bring === "object" ? m.bring : {}
+    };
+  }
+} catch (e) {}
+function saveMeta() { try { localStorage.setItem(META_KEY, JSON.stringify(state.meta)); } catch (e) { saveOk = false; } }
+const BRING = ["Water bottle", "Phone and charger", "Some cash in small notes", "Medicine you need", "A cloth bag for rubbish", "Stay address and a family phone number"];
+const QUICK = [
+  { k: "Water", id: "f-water" },
+  { k: "Toilet", id: "f-toilets" },
+  { k: "Food", id: "f-food" },
+  { k: "Rest", id: "f-rest" },
+  { k: "Keep my things", id: "f-belongings" }
+];
+
 const byId = id => PLACES.find(p => p.id === id) || null;
 const visible = p => !!p && state.active.has(p.cat) && (!state.query || (p.name + " " + p.summary).toLowerCase().includes(state.query));
 const drawn = p => !p.offmap;
@@ -658,6 +695,33 @@ function movePlan(id, dir) {
   const sel = document.querySelector('[data-move="' + id + ':' + (dir < 0 ? "up" : "down") + '"]');
   if (sel && !sel.disabled) sel.focus();
 }
+// The text people can paste into a family chat. It is also shown in the plan preview.
+function planText() {
+  const lines = ["My Mahamaham plan"];
+  lines.push(state.meta.meet ? "Meeting point: " + state.meta.meet : "Meeting point: not set yet");
+  lines.push("");
+  if (!state.plan.length) lines.push("No stops yet.");
+  state.plan.forEach((id, i) => {
+    const p = byId(id);
+    const t = state.meta.times[id];
+    lines.push((i + 1) + ". " + (t ? t + "  " : "") + p.name);
+  });
+  const bring = BRING.filter(b => state.meta.bring[b]);
+  if (bring.length) { lines.push(""); lines.push("To bring: " + bring.join(", ")); }
+  lines.push("");
+  lines.push("If we get separated: stay where you are, go to the meeting point, and ask a police officer or volunteer. Emergency 112. Ambulance 108.");
+  return lines.join("\n");
+}
+function renderPlanPreview() {
+  const box = document.getElementById("planPreview");
+  if (box) box.value = planText();
+}
+function planSection(title) {
+  const d = document.createElement("section"); d.className = "plan-block";
+  const h = document.createElement("h2"); h.textContent = title;
+  d.appendChild(h);
+  return d;
+}
 function renderPlan() {
   const list = document.getElementById("planList");
   const lead = document.getElementById("planLead");
@@ -665,19 +729,43 @@ function renderPlan() {
   const count = state.plan.length + (state.plan.length === 1 ? " stop" : " stops") + ".";
   lead.textContent = !readOk || !saveOk
     ? count + " This browser is not keeping your plan, so it will be lost when you close the page."
-    : state.plan.length
-      ? count + " Saved in this browser only. Clearing site data or using private browsing removes it."
-      : "Save places from the map to build your route.";
-  if (!state.plan.length) { const e = document.createElement("p"); e.className = "empty"; e.textContent = "Nothing saved yet."; list.appendChild(e); return; }
+    : "Set the meeting point and times, then share the plan with your family. " + count;
+
+  // Meeting point
+  const meetSec = planSection("Where we meet if we get separated");
+  const meet = document.createElement("input");
+  meet.type = "text"; meet.id = "meetInput"; meet.className = "plan-input";
+  meet.placeholder = "For example: the big tree by the north gate";
+  meet.value = state.meta.meet;
+  meet.setAttribute("aria-label", "Meeting point");
+  meet.addEventListener("change", () => { state.meta.meet = meet.value.trim(); saveMeta(); renderPlanPreview(); });
+  const meetNote = document.createElement("p"); meetNote.className = "plan-note";
+  meetNote.textContent = "Pick a place that is easy to find, such as a shop name, a gate or a tree. Tell everyone before you go.";
+  meetSec.append(meet, meetNote);
+  list.appendChild(meetSec);
+
+  // Stops in order, with a time for each
+  const stopsSec = planSection("Our stops, in order");
+  if (!state.plan.length) {
+    const e = document.createElement("p"); e.className = "plan-note";
+    e.textContent = "No stops yet. Open a place in Places and tap Save to plan, or add one below.";
+    stopsSec.appendChild(e);
+  }
   state.plan.forEach((id, idx) => {
     const p = byId(id);
-    const row = document.createElement("div"); row.className = "row plan-row";
-    const dot = document.createElement("span"); dot.className = "dot"; dot.style.background = COLORS[p.cat];
-    const t = document.createElement("div");
-    const n = document.createElement("div"); n.className = "name"; n.textContent = (idx + 1) + ". " + p.name;
-    const m = document.createElement("div"); m.className = "meta"; m.textContent = CATS[p.cat].label;
-    t.append(n, m);
-    const mv = document.createElement("div"); mv.className = "move";
+    const stop = document.createElement("div"); stop.className = "stop";
+    const top = document.createElement("div"); top.className = "stop-top";
+    const n = document.createElement("span"); n.className = "n"; n.textContent = (idx + 1) + ".";
+    const name = document.createElement("span"); name.textContent = p.name;
+    top.append(n, name);
+    const time = document.createElement("input");
+    time.type = "time"; time.className = "plan-input"; time.value = state.meta.times[id] || "";
+    time.setAttribute("aria-label", "Time for " + p.name);
+    time.addEventListener("change", () => {
+      if (time.value) state.meta.times[id] = time.value; else delete state.meta.times[id];
+      saveMeta(); renderPlanPreview();
+    });
+    const acts = document.createElement("div"); acts.className = "stop-acts";
     const open = document.createElement("button"); open.type = "button"; open.textContent = "Map";
     open.setAttribute("aria-label", "Show " + p.name + " on the map");
     open.addEventListener("click", () => { showView("map"); select(id, true); });
@@ -690,10 +778,63 @@ function renderPlan() {
     const rm = document.createElement("button"); rm.type = "button"; rm.textContent = "Remove";
     rm.setAttribute("aria-label", "Remove " + p.name + " from your plan");
     rm.addEventListener("click", () => togglePlan(id));
-    mv.append(open, up, dn, rm);
-    row.append(dot, t, mv);
-    list.appendChild(row);
+    acts.append(open, up, dn, rm);
+    stop.append(top, time, acts);
+    stopsSec.appendChild(stop);
   });
+  list.appendChild(stopsSec);
+
+  // Quick add: facilities on the way
+  const addSec = planSection("Add a stop on the way");
+  const quick = document.createElement("div"); quick.className = "quick-row";
+  QUICK.forEach(q => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "mini-chip";
+    const added = state.plan.includes(q.id);
+    b.textContent = (added ? "Added: " : "+ ") + q.k;
+    b.disabled = added;
+    b.setAttribute("aria-label", (added ? "Already in your plan: " : "Add to your plan: ") + q.k);
+    b.addEventListener("click", () => { togglePlan(q.id); });
+    quick.appendChild(b);
+  });
+  addSec.appendChild(quick);
+  list.appendChild(addSec);
+
+  // Things to bring
+  const bringSec = planSection("To bring");
+  BRING.forEach(item => {
+    const row = document.createElement("label"); row.className = "check-row";
+    const box = document.createElement("input"); box.type = "checkbox"; box.checked = !!state.meta.bring[item];
+    box.addEventListener("change", () => { state.meta.bring[item] = box.checked; saveMeta(); renderPlanPreview(); });
+    const txt = document.createElement("span"); txt.textContent = item;
+    row.append(box, txt);
+    bringSec.appendChild(row);
+  });
+  list.appendChild(bringSec);
+
+  // Share
+  const shareSec = planSection("Share with family");
+  const preview = document.createElement("textarea");
+  preview.id = "planPreview"; preview.readOnly = true; preview.rows = 8; preview.className = "plan-input plan-preview";
+  preview.value = planText();
+  preview.setAttribute("aria-label", "Your plan as text");
+  const shareBtn = document.createElement("button"); shareBtn.type = "button"; shareBtn.className = "btn primary";
+  shareBtn.textContent = "Share or copy the plan";
+  shareBtn.addEventListener("click", () => {
+    if (navigator.share) {
+      navigator.share({ title: "My Mahamaham plan", text: planText() }).catch(() => {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(planText())
+        .then(() => announce("Plan copied. Paste it into your family chat."))
+        .catch(() => announce("Could not copy. Select the text in the box and copy it."));
+    } else {
+      preview.select();
+      announce("Select the text in the box and copy it.");
+    }
+  });
+  const shareNote = document.createElement("p"); shareNote.className = "plan-note";
+  shareNote.textContent = "This plan is saved on this phone only. Share it so everyone has a copy.";
+  shareSec.append(preview, shareBtn, shareNote);
+  list.appendChild(shareSec);
 }
 
 /* ---------- Places list ---------- */
