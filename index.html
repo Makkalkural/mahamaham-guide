@@ -36,7 +36,7 @@ p { margin: 0; }
   display: grid; grid-template-columns: repeat(5, 1fr); background: var(--panel); border-top: 1px solid var(--hair);
   padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px);
 }
-.tab { min-height: 58px; background: none; border: 0; display: grid; place-items: center; gap: 2px; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
+.tab { min-height: 58px; background: none; border: 0; display: grid; place-items: center; gap: 2px; color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer; }
 .tab[aria-current="page"] { color: var(--brass); }
 .tab svg { width: 22px; height: 22px; }
 
@@ -109,10 +109,10 @@ p { margin: 0; }
 .sheet-body h2 { font-size: 22px; margin-top: 4px; text-align: left; }
 .sheet-body h2:focus { outline: none; }
 .sheet-body .sum { color: var(--ink); opacity: .92; margin-top: 6px; }
-.sheet-body .peek { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.sheet-body .peek { color: var(--muted); font-size: 16px; margin-top: 4px; }
 .sheet-body h3 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 16px 0 6px; }
 .sheet-body ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
-.approx { margin-top: 14px; font-size: 13px; color: var(--muted); }
+.approx { margin-top: 14px; font-size: 15px; color: var(--muted); }
 .big-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
 .btn {
   min-height: 52px; border-radius: 14px; border: 1px solid var(--hair); background: transparent; font-weight: 650; font-size: 16px;
@@ -140,13 +140,16 @@ p { margin: 0; }
 .empty { color: var(--muted); padding: 18px 4px; }
 .help-card { background: var(--panel); border: 1px solid var(--hair); border-radius: 16px; padding: 16px; margin-bottom: 10px; }
 .help-card h2 { font-size: 18px; margin-bottom: 6px; }
-.help-card p { color: var(--muted); font-size: 14px; }
+.help-card p { color: var(--muted); font-size: 16px; }
 .help-card a { display: flex; min-height: 44px; align-items: center; color: var(--brass); font-weight: 650; text-decoration: none; }
 .num { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
 .call-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
 .call { display: grid; gap: 4px; justify-items: center; align-content: center; min-height: 96px; padding: 12px; border-radius: 16px; background: var(--brass); color: var(--on-brass); text-decoration: none; font-weight: 700; font-size: 17px; text-align: center; }
 .call-n { font-size: 30px; font-variant-numeric: tabular-nums; }
-.muted-note { color: var(--muted); font-size: 14px; }
+.lost-card { margin-top: 14px; padding: 16px; border-radius: 16px; border: 1px solid var(--hair); background: var(--panel); }
+.lost-card h2 { font-size: 20px; margin-bottom: 8px; }
+.lost-card ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: 16px; }
+.muted-note { color: var(--muted); font-size: 16px; }
 .need-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .need { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 112px; padding: 14px 8px; border-radius: 18px; border: 1px solid var(--hair); background: var(--panel); color: var(--ink); font-weight: 650; font-size: 16px; text-align: center; cursor: pointer; }
 .need-icon { font-size: 36px; line-height: 1; }
@@ -205,12 +208,21 @@ p { margin: 0; }
       <h1 id="needsTitle" tabindex="-1">What do you need?</h1>
       <p class="lead">Tap a picture to find it. Tap a gold button to call for help now.</p>
       <div class="call-grid">
-        <a class="call" href="tel:108"><span class="call-n">108</span><span>Ambulance</span></a>
-        <a class="call" href="tel:101"><span class="call-n">101</span><span>Fire engine</span></a>
-        <a class="call" href="tel:100"><span class="call-n">100</span><span>Police</span></a>
-        <a class="call" href="tel:112"><span class="call-n">112</span><span>Emergency</span></a>
+        <a class="call" href="tel:108"><span class="call-n">108</span><span>Call ambulance</span></a>
+        <a class="call" href="tel:101"><span class="call-n">101</span><span>Call fire engine</span></a>
+        <a class="call" href="tel:100"><span class="call-n">100</span><span>Call police</span></a>
+        <a class="call" href="tel:112"><span class="call-n">112</span><span>Call emergency</span></a>
       </div>
       <div class="need-grid" id="needGrid"></div>
+      <section class="lost-card" aria-labelledby="lostTitle">
+        <h2 id="lostTitle">Lost a child?</h2>
+        <ol>
+          <li>Stay where you are, if it is safe.</li>
+          <li>Ask the nearest police officer or volunteer for help. Tell them your child's name and what they are wearing.</li>
+          <li>Go to your meeting point. Check My plan for it.</li>
+          <li>If you cannot find them, call 100 for police.</li>
+        </ol>
+      </section>
     </div>
   </section>
 
@@ -242,10 +254,10 @@ p { margin: 0; }
       <h1 id="helpTitle" tabindex="-1">Help</h1>
       <p class="lead">Need help now? Tap a button to call. Ask the nearest volunteer or police officer for help.</p>
       <div class="call-grid">
-        <a class="call" href="tel:108"><span class="call-n">108</span><span>Ambulance</span></a>
-        <a class="call" href="tel:101"><span class="call-n">101</span><span>Fire engine</span></a>
-        <a class="call" href="tel:100"><span class="call-n">100</span><span>Police</span></a>
-        <a class="call" href="tel:112"><span class="call-n">112</span><span>Emergency</span></a>
+        <a class="call" href="tel:108"><span class="call-n">108</span><span>Call ambulance</span></a>
+        <a class="call" href="tel:101"><span class="call-n">101</span><span>Call fire engine</span></a>
+        <a class="call" href="tel:100"><span class="call-n">100</span><span>Call police</span></a>
+        <a class="call" href="tel:112"><span class="call-n">112</span><span>Call emergency</span></a>
       </div>
       <p class="muted-note">If you cannot call, show this screen to a volunteer or police officer.</p>
       <div class="help-card">
@@ -299,7 +311,7 @@ const PLACES = [
     kind: "The heart of the festival",
     summary: "The large sacred tank at the centre of Mahamaham. Devotees bathe here during the festival, and festival deities are brought to the tank.",
     tips: ["The main bathing event happens here, so expect very large crowds.",
-           "Bathing carries drowning and crowd-crush risk. Check official notices on the day, do not enter the water if you cannot swim, and keep children within arm's reach.",
+           "Bathing can be dangerous. Check official notices on the day, do not enter the water if you cannot swim, and keep children within arm's reach.",
            "Stay in marked areas and follow police and volunteer instructions."],
     q: "Mahamaham Tank Kumbakonam" },
   { id: "adi", cat: "temple", name: "Adi Kumbeswarar Temple", lat: 10.9598, lng: 79.3848, confirmed: false,
@@ -323,7 +335,7 @@ const PLACES = [
     tips: ["Check its festival arrangements with the temple office before you plan your route."],
     q: "Kasi Viswanathar Temple Kumbakonam" },
   { id: "nageswaran", cat: "temple", name: "Nageswaraswamy Temple", lat: 10.9708, lng: 79.3815, confirmed: false, offmap: true,
-    kind: "Navagraha shrine, linked to Rahu",
+    kind: "Shrine for the planets",
     summary: "A Navagraha temple linked to Rahu. Its position is not yet checked, so it is listed here but not drawn on the map.",
     tips: ["Shrine queues can be long on festival days. Allow extra time."],
     q: "Nageswaraswamy Temple Kumbakonam" },
@@ -389,7 +401,7 @@ const PLACES = [
     summary: "Rest places with shade and seats are usually provided for families. Their places are not marked yet.",
     tips: ["Sit down and rest if you feel tired or hot.", "Ask a volunteer where the nearest rest place is."],
     q: "Rest place Mahamaham Kumbakonam" },
-  { id: "f-dustbin", cat: "facility", name: "Dustbins", offmap: true, confirmed: false,
+  { id: "f-dustbin", cat: "facility", name: "Bins", offmap: true, confirmed: false,
     kind: "Put your rubbish here",
     summary: "Dustbins are usually placed along the main routes. Their places are not marked yet.",
     tips: ["Put rubbish in a dustbin, not on the road.", "Keep a small bag for your rubbish."],
@@ -705,7 +717,7 @@ function renderSheet() {
   const approx = document.createElement("p"); approx.className = "approx";
   approx.textContent = p.confirmed ? "Position checked on site."
     : !hasPos(p) ? "This place is not marked on the map yet. Ask a volunteer or police officer where it is."
-    : "Approximate map position. Not yet checked on site.";
+    : "The map spot is a guess. Ask a volunteer for the right place.";
   sheetBody.append(kind, h, peek, sum, h3, ul, acts, approx);
   if (state.route && state.route.id === p.id) {
     const info = document.createElement("p"); info.className = "approx"; info.textContent = state.route.text;
@@ -960,7 +972,7 @@ const NEEDS = [
   { k: "Toilet", icon: "\u{1F6BB}", ids: ["f-toilets"] },
   { k: "Food", icon: "\u{1F35B}", ids: ["f-food"] },
   { k: "Rest", icon: "\u{1FA91}", ids: ["f-rest"] },
-  { k: "Dustbin", icon: "\u{1F5D1}️", ids: ["f-dustbin"] },
+  { k: "Bin", icon: "\u{1F5D1}️", ids: ["f-dustbin"] },
   { k: "Keep my things", icon: "\u{1F392}", ids: ["f-belongings"] },
   { k: "Police", icon: "\u{1F46E}", ids: ["f-police"] },
   { k: "First aid", icon: "\u{1FA79}", ids: ["f-firstaid"] },
