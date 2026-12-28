@@ -23,3 +23,6 @@ A static mobile web app: a real map (OpenStreetMap), place details, walking dire
 
 ## Run it locally
 From this folder, run `python3 -m http.server 8000`, then open `http://localhost:8000`.
+
+
+<!-- auto-deploy test -->
