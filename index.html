@@ -681,7 +681,12 @@ function togglePlan(id) {
   const p = byId(id);
   const i = state.plan.indexOf(id);
   if (i === -1) { state.plan.push(id); announce("Added " + p.name + " to your plan."); }
-  else { state.plan.splice(i, 1); announce("Removed " + p.name + " from your plan."); }
+  else {
+    state.plan.splice(i, 1);
+    delete state.meta.times[id];
+    saveMeta();
+    announce("Removed " + p.name + " from your plan.");
+  }
   savePlan();
   renderAll();
 }
