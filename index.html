@@ -971,7 +971,24 @@ function renderPlan() {
   });
   const shareNote = document.createElement("p"); shareNote.className = "plan-note";
   shareNote.textContent = "This plan is saved on this phone only. Share it so everyone has a copy.";
-  shareSec.append(preview, shareBtn, shareNote);
+  // "I'm here": a message with this phone's position and the meeting point. Location is read only when tapped.
+  const hereBtn = document.createElement("button"); hereBtn.type = "button"; hereBtn.className = "btn";
+  hereBtn.textContent = "Tell family where I am";
+  hereBtn.addEventListener("click", () => {
+    if (!navigator.geolocation) { announce("Location is not available on this phone."); return; }
+    announce("Finding your location…");
+    navigator.geolocation.getCurrentPosition(pos => {
+      const link = "https://www.google.com/maps?q=" + pos.coords.latitude.toFixed(6) + "," + pos.coords.longitude.toFixed(6);
+      const text = "I'm here: " + link + (state.meta.meet ? "\nMeeting point: " + state.meta.meet : "") + "\nIf we get separated, go to the meeting point.";
+      if (navigator.share) { navigator.share({ title: "I'm here", text }).catch(() => {}); }
+      else if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => announce("Location copied. Paste it into your family chat."))
+          .catch(() => announce("Could not copy. Share the plan text above instead."));
+      } else { announce("Share the plan text above instead."); }
+    }, () => announce("Location was not allowed. Share the plan text above instead."),
+    { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+  });
+  shareSec.append(preview, shareBtn, hereBtn, shareNote);
   list.appendChild(shareSec);
 }
 
