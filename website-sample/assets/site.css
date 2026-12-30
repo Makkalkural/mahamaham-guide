@@ -194,7 +194,7 @@ main h1{position:relative;padding-top:4px}
 .tank-art{border-right:1px solid #e6d9c0}
 .coffee-head{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .coffee-head > div:not(.tumbler){flex:1 1 260px}
-.tumbler{width:170px;flex:0 0 170px;max-width:170px}
+.tumbler{position:relative;width:170px;flex:0 0 170px;max-width:170px;padding-top:34px}.tumbler .steamo{position:absolute;left:0;top:0;width:100%;height:34px}
 .tumbler svg{width:100%;height:auto;display:block}
 .tumbler .steam path{fill:none;stroke:#e0b878;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:30;stroke-dashoffset:30;animation:steam 3.2s ease-in-out infinite}
 .tumbler .steam path:nth-child(2){animation-delay:.6s}.tumbler .steam path:nth-child(3){animation-delay:1.2s}
