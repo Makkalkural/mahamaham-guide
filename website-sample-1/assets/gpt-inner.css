@@ -1,0 +1,11 @@
+/* Inner-page additions: footer columns and the mobile nav toggle used by the GPT header. */
+.foot-grid.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px;padding:40px 0 26px}
+.foot-grid.five b{display:block;color:#f9f4e8;font-size:.95rem;margin-bottom:10px}
+.foot-grid.five a{display:block;color:#d5dfd5;font-size:.86rem;margin:6px 0;text-decoration:none}
+.foot-grid.five a:hover{text-decoration:underline}
+.site-foot .fine-line{border-top:1px solid #c8a66c38;padding:18px 0 22px;font-size:.8rem;color:#c9d6ce}
+.site-foot .ph{background:#3a3323;color:#f1d79a}
+.inner .masthead{background:var(--deep);color:#f9efdc}
+@media (max-width:1024px){.foot-grid.five{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:800px){.foot-grid.five{grid-template-columns:1fr 1fr}}
+@media (max-width:800px){.nav-inner{display:none}.nav-inner.open{display:flex;flex-direction:column}.menu{display:grid;place-items:center}}
