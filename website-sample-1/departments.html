@@ -4,10 +4,10 @@
 <link rel="stylesheet" href="assets/gpt.css"><link rel="stylesheet" href="assets/gpt-inner.css"><link rel="stylesheet" href="assets/site.css"></head>
 <body class="inner">
 <a class="skip" href="#main">Skip to main content</a>
-<div class="preview"><span class="preview-dot"></span><span>Design sample • Not an official Corporation website</span></div>
+<div class="preview"><span class="preview-dot"></span><span>Design sample • Not an official Corporation website. Items in [brackets] are placeholders to be confirmed by the Corporation.</span></div>
 <header class="masthead"><div class="wrap mast-inner">
-<a class="brand" href="index.html" aria-label="Kumbakonam home"><div class="brandmark" aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M7 48h46M13 43h34M15 35h30M18 26h24M22 17h16M26 9h8M20 43v-8M28 43v-8M40 43v-8M22 35v-9M30 35v-9M38 35v-9M26 26v-9M34 26v-9M30 17V5"/><circle cx="30" cy="5" r="1.8"/><path d="M13 48v5h34v-5"/></svg></div><div><div class="brand-ta">கும்பகோணம் மாநகராட்சி</div><div class="brand-name">Kumbakonam City Municipal Corporation</div></div></a>
-<div class="header-tools"><div class="textsize" aria-label="Text size"><button id="minus" type="button" aria-label="Decrease text size">A−</button><button id="reset" type="button" aria-label="Default text size">A</button><button id="plus" type="button" aria-label="Increase text size">A+</button></div><a class="officer" href="officers-login.html"><span>Officers login</span></a><button class="menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false"><span aria-hidden="true">☰</span></button></div>
+<a class="brand" href="index.html" aria-label="Kumbakonam home"><div class="brandmark" aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M7 48h46M13 43h34M15 35h30M18 26h24M22 17h16M26 9h8M20 43v-8M28 43v-8M40 43v-8M22 35v-9M30 35v-9M38 35v-9M26 26v-9M34 26v-9M30 17V5"/><circle cx="30" cy="5" r="1.8"/><path d="M13 48v5h34v-5"/></svg></div><div><div class="brand-ta" lang="ta">கும்பகோணம் மாநகராட்சி</div><div class="brand-name">Kumbakonam City Municipal Corporation</div></div></a>
+<div class="header-tools"><div class="textsize" role="group" aria-label="Text size"><button id="minus" type="button" aria-label="Decrease text size (A−)">A−</button><button id="reset" type="button" aria-label="Default text size (A)">A</button><button id="plus" type="button" aria-label="Increase text size (A+)">A+</button></div><a class="officer" href="officers-login.html"><span>Officers login</span></a><button class="menu" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navigation"><span aria-hidden="true">☰</span></button></div>
 </div>
 <nav id="navigation" aria-label="Main navigation"><div class="wrap nav-inner"><a href="index.html">Home</a><a href="administration.html">Administration</a><a href="departments.html" aria-current="page">Departments</a><a href="council.html">Council</a><a href="civic-services.html">Civic Services</a><a href="contact.html">Contact Us</a><a href="officers-login.html">Officers login (sample)</a></div></nav>
 </header>
@@ -23,14 +23,6 @@
 
 <script>
 (function(){
-  var lvl=0; try{lvl=+localStorage.getItem('ts')||0;}catch(e){}
-  function apply(){document.documentElement.style.fontSize=(16+lvl*2)+'px';}
-  function size(n){lvl=Math.max(-1,Math.min(2,lvl+n));try{localStorage.setItem('ts',lvl);}catch(e){}apply();}
-  apply();
-  var mk=function(t,f){var x=document.getElementById('tools');if(!x)return;var bt=document.createElement('button');bt.type='button';bt.textContent=t;bt.setAttribute('aria-label',f.label);bt.setAttribute('title',f.label);bt.addEventListener('click',f.fn);x.insertBefore(bt,x.firstChild);};
-  mk('A+',{label:'Increase text size',fn:function(){size(1);}});
-  mk('A',{label:'Reset text size',fn:function(){lvl=0;try{localStorage.setItem('ts',0);}catch(e){}apply();}});
-  mk('A−',{label:'Decrease text size',fn:function(){size(-1);}});
   var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   var counters=document.querySelectorAll('.count');
   if('IntersectionObserver' in window && !rm){
@@ -42,7 +34,6 @@
     var io2=new IntersectionObserver(function(es){es.forEach(function(e){var a=document.querySelector('#tkRipple animate');if(a&&a.pauseAnimations){e.isIntersecting?a.unpauseAnimations():a.pauseAnimations();}document.querySelectorAll('.tank-sheen').forEach(function(s){s.style.animationPlayState=e.isIntersecting?'running':'paused';});});});
     io2.observe(tank);
   }
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){var n=document.getElementById('mainnav');var b=document.querySelector('.menubtn');if(n&&n.classList.contains('open')){n.classList.remove('open');if(b){b.setAttribute('aria-expanded','false');b.focus();}}}});
   document.querySelectorAll('main table').forEach(function(t){t.setAttribute('tabindex','0');});
 })();
 </script>
