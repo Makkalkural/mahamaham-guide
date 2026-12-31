@@ -197,3 +197,17 @@ main h1{position:relative;padding-top:4px}
 
 
 .skip{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}.skip:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;z-index:99;background:#fff;color:var(--teal);padding:10px 14px;border-radius:8px;font-weight:700}:focus-visible{outline:3px solid var(--teal);outline-offset:2px}.hero2 :focus-visible,.sub-hero :focus-visible,nav.main :focus-visible,footer :focus-visible,.tankband :focus-visible{outline-color:#fff}.samp{display:inline-block;background:#8a2d1f;color:#fff;font-size:.7rem;letter-spacing:.1em;padding:2px 7px;border-radius:4px;margin:4px 0 0 0;font-weight:700}.banner{font-size:.95rem!important;font-weight:600}.hcontact{display:none}@media (max-width:600px){.hcontact{display:inline-block;background:var(--teal);color:#fff;border-radius:8px;padding:8px 12px;text-decoration:none;font-weight:600;min-height:44px;line-height:28px;align-self:center}}.menu,.tools button,.quick a{min-height:44px}.grid>a{display:flex}.grid>a>.card{flex:1;width:100%}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* ---- sub-page styling aligned with homepage hero ---- */
+nav.crumbs2{background:none;color:var(--muted);min-height:0;display:block;margin:0 0 16px}
+.sub-hero{margin:-30px -20px 0;background:#eeebdf;border-bottom:1px solid #e4e0d3;color:var(--ink);padding:34px 20px}
+.sub-inner{background:#f8f5eb;border:1px solid #d9d5c6;box-shadow:0 4px 18px #252c2510;padding:40px 46px;max-width:1080px}
+.sub-hero .crumbs2{font-size:.86rem;color:var(--muted);margin:0 0 16px}
+.sub-hero .crumbs2 ol{display:flex;flex-wrap:wrap;align-items:center;gap:0;padding:0;margin:0;list-style:none}
+.sub-hero .crumbs2 li{display:inline}
+.sub-hero .crumbs2 li+li::before{content:"/";margin:0 8px;color:#ae8656}
+.sub-hero .crumbs2 a{display:inline;padding:0;min-height:0;background:none;color:var(--green);font-size:inherit;font-weight:500;text-decoration:underline;text-underline-offset:3px;white-space:normal}
+.sub-hero .crumbs2 a:hover{background:none;color:#94613b}
+.sub-hero .eyebrow{color:#94613b;letter-spacing:.13em;font-weight:750;font-size:.76rem}
+.sub-hero h1{color:var(--green);font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-spacing:-.03em;font-size:clamp(2.2rem,3.6vw,3.2rem)}
+.sub-hero .lede{color:#4d5a52;font-size:1.06rem;line-height:1.65}
+@media (max-width:600px){.sub-inner{padding:26px 22px}.sub-hero{margin:-22px -16px 0;padding:24px 14px}}
