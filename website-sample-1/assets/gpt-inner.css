@@ -9,3 +9,14 @@
 @media (max-width:1024px){.foot-grid.five{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:800px){.foot-grid.five{grid-template-columns:1fr 1fr}}
 @media (max-width:800px){.nav-inner{display:none}.nav-inner.open{display:flex;flex-direction:column}.menu{display:grid;place-items:center}}
+
+/* Review fixes for inner pages: footer colours, breadcrumbs, text size on phones, touch targets, focus. */
+.site-foot{background:var(--deep);color:#c9d6ce;padding:0;margin:0;font-size:.92rem}
+.site-foot a{color:#d5dfd5;text-decoration:none;border:0;min-height:44px;display:flex;align-items:center}
+.crumb{background:none;color:var(--ink);font-size:.9rem;margin:0 0 14px;padding:0;display:block}
+.crumb a{display:inline;padding:0;color:var(--teal);white-space:normal;text-decoration:underline}
+.sub-hero .crumb,.hero2 .crumb{color:#fff}
+.sub-hero .crumb a,.hero2 .crumb a{color:#e0b878}
+.textsize button{min-height:44px;min-width:44px}
+main a:focus-visible,main button:focus-visible,main input:focus-visible{outline:3px solid #173e35;outline-offset:2px}
+@media (max-width:800px){.textsize{display:inline-flex}.foot-grid.five>div:last-child{grid-column:1/-1}}
