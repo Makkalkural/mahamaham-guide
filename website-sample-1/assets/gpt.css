@@ -130,3 +130,4 @@ main a:focus-visible,main button:focus-visible,main input:focus-visible,.service
 .hero-content .hero-note{font-size:.9rem;line-height:1.5}
 .festival h2 span:first-child{font-size:1.25rem;display:block;color:#865136;letter-spacing:0;margin-bottom:4px}
 .contact-strip{padding-left:0}
+.festival .pending{color:#4f4330}
